@@ -1,3 +1,5 @@
+import type { Solicitud } from '../types'
+
 /** Etapa de la solicitud como la lee el usuario. La usan la lista de solicitudes y el buzón de avisos. */
 const STATUS_LABELS: Record<string, string> = {
   capturada: 'Capturada',
@@ -14,6 +16,21 @@ export function solicitudStatusLabel(status: string | null | undefined): string 
   if (!status) return 'Sin status'
   return STATUS_LABELS[status] ?? status
 }
+
+/**
+ * Oficina la regresó al agente. Hasta que él la reenvíe corregida, Elysia no acepta firmas ni vistos
+ * buenos (responde 409): PGS no ofrece firmar y dice qué falta.
+ */
+export function isEnCorreccion(status: string | null | undefined): boolean {
+  return status === 'en_correccion'
+}
+
+/** Qué debe corregir el agente, en una línea: la instrucción de oficina o, si no viene, el motivo. */
+export function pendienteDeCorregir(solicitud: Pick<Solicitud, 'correccion' | 'motivo_rechazo'>): string | null {
+  return solicitud.correccion?.instruccion || solicitud.correccion?.motivo || solicitud.motivo_rechazo || null
+}
+
+export const FIRMA_EN_CORRECCION = 'Podrás firmar cuando el agente la corrija'
 
 /** Un color por significado: corrección ámbar, rechazo rojo, vistos buenos azul, listo verde, cancelada gris. */
 const STATUS_TONES: Record<string, string> = {

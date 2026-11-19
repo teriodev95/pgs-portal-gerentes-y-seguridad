@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { AlertCircle, ShieldCheck } from 'lucide-vue-next'
+import { AlertCircle, PencilLine, ShieldCheck } from 'lucide-vue-next'
 import CardContainer from '@/shared/components/CardContainer.vue'
 import DocumentViewer from './DocumentViewer.vue'
 import DetailSection from './DetailSection.vue'
@@ -19,6 +19,7 @@ import type {
 } from '../types'
 import { getFiltradoHeading, isNarrativeEmpty, NEUTRAL_CLOSE } from '../constants/filtradoCopy'
 import { APPROVAL_LABELS, getPendingReviews, isDecided } from '../constants/approvals'
+import { FIRMA_EN_CORRECCION, isEnCorreccion, pendienteDeCorregir } from '../constants/solicitudCopy'
 
 interface Props {
   request: Solicitud
@@ -272,6 +273,8 @@ const isApprovalAlreadyDecided = computed(() => isDecided(currentApproval.value)
 const pendingReviews = computed(() => getPendingReviews(props.request, props.approvalType, props.suplencias))
 
 const ownCheckApplies = computed(() => currentApproval.value?.requerido === 1)
+
+const enCorreccion = computed(() => isEnCorreccion(props.request.status))
 
 const pendingLabel = computed(() =>
   pendingReviews.value.map((tipo) => APPROVAL_LABELS[tipo]).join(', ')
@@ -633,9 +636,21 @@ function mapAssetPhotos(prefix: string, assets?: ActivosData | null) {
   <!-- CTA fijo de aprobación — neutro -->
   <div
     v-if="canRegisterDecision"
-    class="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur-md"
+    class="fixed inset-x-0 bottom-0 z-30 border-t backdrop-blur-md"
+    :class="enCorreccion ? 'border-amber-200 bg-amber-50/95' : 'border-slate-200 bg-white/95'"
   >
-    <div class="mx-auto max-w-2xl space-y-2.5 px-4 py-3">
+    <!-- En corrección Elysia rechaza cualquier firma: en vez de botones, el estado y lo que falta -->
+    <div v-if="enCorreccion" class="mx-auto flex max-w-2xl items-start gap-3 px-4 py-3.5">
+      <PencilLine class="mt-0.5 size-5 shrink-0 text-amber-600" aria-hidden="true" />
+      <div class="min-w-0">
+        <p class="text-sm font-semibold text-amber-900">{{ FIRMA_EN_CORRECCION }}</p>
+        <p class="mt-0.5 line-clamp-2 text-xs text-amber-800">
+          {{ pendienteDeCorregir(request) ?? 'Oficina la regresó para corregir.' }}
+        </p>
+      </div>
+    </div>
+
+    <div v-else class="mx-auto max-w-2xl space-y-2.5 px-4 py-3">
       <div class="min-w-0">
         <p class="text-sm font-semibold text-slate-900">
           {{ ownCheckApplies ? `Revisión de ${roleLabel.toLowerCase()}` : 'Firmas a tu cargo' }}

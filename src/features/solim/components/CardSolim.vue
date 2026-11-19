@@ -1,12 +1,17 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { ApprovalType, Solicitud, Suplencia } from '@/features/solim/types'
-import { ChevronDown } from 'lucide-vue-next'
+import { ChevronDown, PencilLine } from 'lucide-vue-next'
 import { toCurrency } from '@/shared/utils'
 import SolicitudProgressSteps from './SolicitudProgressSteps.vue'
 import { isNarrativeEmpty } from '@/features/solim/constants/filtradoCopy'
 import { APPROVAL_LABELS, getPendingReviews } from '@/features/solim/constants/approvals'
-import { solicitudStatusLabel as statusLabel } from '@/features/solim/constants/solicitudCopy'
+import {
+  FIRMA_EN_CORRECCION,
+  isEnCorreccion,
+  pendienteDeCorregir,
+  solicitudStatusLabel as statusLabel
+} from '@/features/solim/constants/solicitudCopy'
 
 interface Props {
   solicitud: Solicitud
@@ -57,6 +62,8 @@ const coveredPendingLabel = computed(() => {
 })
 
 const solicitudStatusLabel = computed(() => statusLabel(props.solicitud.status))
+
+const enCorreccion = computed(() => isEnCorreccion(props.solicitud.status))
 
 // Color del estado solo en el strip lateral izquierdo y el dot del badge.
 const stripClass = computed(() => {
@@ -134,6 +141,18 @@ const diagnosticoText = computed(() => {
             <span class="font-semibold text-slate-700">Nota del revisor:</span> {{ currentApproval.comentario }}
           </div>
 
+          <!-- En corrección no hay firma posible: se dice qué espera y qué falta, sin botón que falle -->
+          <div
+            v-if="enCorreccion"
+            class="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5"
+          >
+            <PencilLine class="mt-0.5 size-4 shrink-0 text-amber-600" aria-hidden="true" />
+            <div class="min-w-0 text-[13px] leading-snug">
+              <p class="font-semibold text-amber-900">{{ FIRMA_EN_CORRECCION }}</p>
+              <p v-if="pendienteDeCorregir(solicitud)" class="mt-0.5 text-amber-800">{{ pendienteDeCorregir(solicitud) }}</p>
+            </div>
+          </div>
+
           <!-- Acciones -->
           <div class="flex gap-2 pt-1">
             <button
@@ -142,27 +161,29 @@ const diagnosticoText = computed(() => {
             >
               Ver detalles
             </button>
-            <button
-              v-if="!isDecided && (approvalRequirement || currentApproval?.requerido === 1)"
-              class="inline-flex h-11 flex-1 items-center justify-center rounded-xl bg-blue-700 text-sm font-semibold text-white transition hover:bg-blue-800"
-              @click="$emit('action:review', solicitud.id)"
-            >
-              Registrar decisión
-            </button>
-            <button
-              v-else-if="coveredPendingLabel"
-              class="inline-flex h-11 flex-1 items-center justify-center rounded-xl bg-blue-700 px-3 text-sm font-semibold text-white transition hover:bg-blue-800"
-              @click="$emit('action:details', solicitud.id)"
-            >
-              Firmar {{ coveredPendingLabel.toLowerCase() }}
-            </button>
-            <button
-              v-else-if="isDecided"
-              class="inline-flex h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-medium text-slate-500 transition hover:bg-slate-50"
-              @click="$emit('action:review', solicitud.id)"
-            >
-              Modificar
-            </button>
+            <template v-if="!enCorreccion">
+              <button
+                v-if="!isDecided && (approvalRequirement || currentApproval?.requerido === 1)"
+                class="inline-flex h-11 flex-1 items-center justify-center rounded-xl bg-blue-700 text-sm font-semibold text-white transition hover:bg-blue-800"
+                @click="$emit('action:review', solicitud.id)"
+              >
+                Registrar decisión
+              </button>
+              <button
+                v-else-if="coveredPendingLabel"
+                class="inline-flex h-11 flex-1 items-center justify-center rounded-xl bg-blue-700 px-3 text-sm font-semibold text-white transition hover:bg-blue-800"
+                @click="$emit('action:details', solicitud.id)"
+              >
+                Firmar {{ coveredPendingLabel.toLowerCase() }}
+              </button>
+              <button
+                v-else-if="isDecided"
+                class="inline-flex h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-medium text-slate-500 transition hover:bg-slate-50"
+                @click="$emit('action:review', solicitud.id)"
+              >
+                Modificar
+              </button>
+            </template>
           </div>
         </div>
       </div>

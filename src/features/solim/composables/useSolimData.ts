@@ -15,6 +15,11 @@ import { useStore } from '@/shared/stores'
 import { commonService } from '@/shared/services/modules'
 import type { IAgencyBasicInfo } from '@/interfaces'
 import { APPROVAL_LABELS, getPendingReviews, suplenciaFor, suplenciaNote } from '../constants/approvals'
+import { FIRMA_EN_CORRECCION } from '../constants/solicitudCopy'
+
+/** Elysia responde 409 a una firma cuando la solicitud está en corrección (único 409 de ese endpoint). */
+const isConflictoPorCorreccion = (error: unknown): boolean =>
+  (error as { response?: { status?: number } })?.response?.status === 409
 
 const ROLE_MAP: Record<string, SolimRole> = {
   gerente: 'gerente',
@@ -39,7 +44,7 @@ const stringFromInput = (value: string): string | undefined => {
 
 export function useSolimData() {
   const $store = useStore()
-  const { showError, showSuccess } = useNotification()
+  const { showError, showSuccess, showWarning } = useNotification()
 
   const loanRequests = ref<Solicitud[]>([])
   const selectedLoanRequest = ref<Solicitud | null>(null)
@@ -259,6 +264,7 @@ export function useSolimData() {
       await fetchLoanRequests()
       await fetchLoanRequestDetail(id)
     } catch (error) {
+      if (isConflictoPorCorreccion(error)) return avisarEnCorreccion(id)
       showError('Error al aprobar la solicitud de préstamo')
       throw error
     } finally {
@@ -268,6 +274,13 @@ export function useSolimData() {
 
   async function saveApproval(loanApprovalForm: ApprovalDialogForm, id: string, approvalType?: ApprovalType): Promise<void> {
     return processLoanRequest(loanApprovalForm, id, approvalType)
+  }
+
+  /** Oficina la regresó a corrección con la pantalla abierta: se explica y se recarga, que ya no ofrece firmar. */
+  async function avisarEnCorreccion(id: string): Promise<void> {
+    showWarning(`Está en corrección. ${FIRMA_EN_CORRECCION}.`)
+    await fetchLoanRequests()
+    await fetchLoanRequestDetail(id)
   }
 
   async function saveGarantiasCheck(id: string, payload: { decision: 'aprobado' | 'rechazado'; comentario: string }): Promise<void> {
@@ -284,6 +297,7 @@ export function useSolimData() {
       await fetchLoanRequests()
       await fetchLoanRequestDetail(id)
     } catch (error) {
+      if (isConflictoPorCorreccion(error)) return avisarEnCorreccion(id)
       showError('Error al guardar la validación de garantías')
       throw error
     } finally {
