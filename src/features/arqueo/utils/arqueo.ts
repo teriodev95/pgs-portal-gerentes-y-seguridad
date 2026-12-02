@@ -47,10 +47,3 @@ export function conceptoDe(partida: PartidaDesglose): string {
 export function objetivoDe(arqueo: Pick<Arqueo, 'tipo' | 'gerencia' | 'agencia'>): string {
   return arqueo.tipo === 'gerente' ? `Gerente ${arqueo.gerencia}` : `Agente ${arqueo.agencia ?? arqueo.gerencia}`
 }
-
-/** Colores del estado; siempre acompañan al texto, nunca lo sustituyen. */
-export const TONO_ESTADO: Record<EstadoArqueo, string> = {
-  correcto: 'bg-green-50 text-green-800 border-green-300',
-  sobrante: 'bg-amber-50 text-amber-900 border-amber-300',
-  faltante: 'bg-red-50 text-red-800 border-red-300'
-}

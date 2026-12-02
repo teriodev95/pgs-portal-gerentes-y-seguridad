@@ -78,7 +78,7 @@ onBeforeUnmount(() => url.value && URL.revokeObjectURL(url.value))
       <p class="text-xs font-medium text-slate-500">Generando la imagen del arqueo…</p>
     </div>
 
-    <div v-else-if="error" class="space-y-3 rounded-lg border border-amber-300 bg-amber-50 p-4 text-center">
+    <div v-else-if="error" class="space-y-3 rounded-lg border bg-white p-4 text-center">
       <p class="text-sm text-slate-900">
         El arqueo está guardado, pero no se pudo generar su imagen.
       </p>

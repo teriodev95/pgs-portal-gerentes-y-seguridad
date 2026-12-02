@@ -8,9 +8,10 @@ import { formatFechaMx, formatHoraMx } from '@/shared/utils'
 import MainCT from '@/shared/components/ui/MainCT.vue'
 import NavbarCT from '@/shared/components/ui/NavbarCT.vue'
 import LoadSkeleton from '@/shared/components/LoadSkeleton.vue'
+import ArqueoEvaluacion from '../components/ArqueoEvaluacion.vue'
 import { arqueoService, mensajeDe } from '../services/arqueo.service'
 import type { Arqueo } from '../types/arqueo.types'
-import { evaluar, objetivoDe, TONO_ESTADO } from '../utils/arqueo'
+import { evaluar, objetivoDe } from '../utils/arqueo'
 
 // Arqueos del auditor en la semana en curso; cada uno abre su resultado con la imagen.
 const router = useRouter()
@@ -48,7 +49,7 @@ onMounted(cargar)
     />
 
     <div class="space-y-3 px-4 pb-6 pt-3">
-      <section v-if="error" class="space-y-3 rounded-lg border border-amber-300 bg-amber-50 p-4 text-center">
+      <section v-if="error" class="space-y-3 rounded-lg border bg-white p-4 text-center">
         <p class="text-sm text-slate-900">{{ error }}</p>
         <button type="button" class="btn-primary w-full" @click="cargar">Reintentar</button>
       </section>
@@ -77,12 +78,7 @@ onMounted(cargar)
                 <template v-if="a.desglose.arqueado?.nombre"> · {{ a.desglose.arqueado.nombre }}</template>
               </span>
             </span>
-            <span
-              class="flex-none rounded-lg border px-2 py-1 text-xs font-bold"
-              :class="TONO_ESTADO[evaluar(a.esperado, a.contado).estado]"
-            >
-              {{ evaluar(a.esperado, a.contado).texto }}
-            </span>
+            <ArqueoEvaluacion :evaluacion="evaluar(a.esperado, a.contado)" class="flex-none text-right text-xs" />
             <ChevronRight class="size-4 flex-none text-slate-400" :stroke-width="2" />
           </button>
         </li>

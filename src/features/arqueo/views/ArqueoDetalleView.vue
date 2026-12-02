@@ -6,10 +6,11 @@ import { formatFechaMx, formatHoraMx, toCurrency } from '@/shared/utils'
 import MainCT from '@/shared/components/ui/MainCT.vue'
 import NavbarCT from '@/shared/components/ui/NavbarCT.vue'
 import LoadSkeleton from '@/shared/components/LoadSkeleton.vue'
+import ArqueoEvaluacion from '../components/ArqueoEvaluacion.vue'
 import ArqueoImagen from '../components/ArqueoImagen.vue'
 import { arqueoService, mensajeDe } from '../services/arqueo.service'
 import type { Arqueo } from '../types/arqueo.types'
-import { evaluar, objetivoDe, TONO_ESTADO } from '../utils/arqueo'
+import { evaluar, objetivoDe } from '../utils/arqueo'
 
 // Resultado de un arqueo guardado: lo que quedó al corte y su imagen para compartir.
 const route = useRoute()
@@ -47,7 +48,7 @@ onMounted(cargar)
     />
 
     <div class="space-y-3 px-4 pb-6 pt-3">
-      <section v-if="error" class="space-y-3 rounded-lg border border-amber-300 bg-amber-50 p-4 text-center">
+      <section v-if="error" class="space-y-3 rounded-lg border bg-white p-4 text-center">
         <p class="text-sm text-slate-900">{{ error }}</p>
         <button type="button" class="btn-primary w-full" @click="cargar">Reintentar</button>
       </section>
@@ -56,9 +57,7 @@ onMounted(cargar)
 
       <template v-else>
         <section class="space-y-3 rounded-lg border bg-white p-4">
-          <p class="rounded-lg border px-3 py-2 text-center text-2xl font-bold" :class="TONO_ESTADO[evaluacion.estado]">
-            {{ evaluacion.texto }}
-          </p>
+          <ArqueoEvaluacion :evaluacion="evaluacion" class="text-center text-2xl" />
           <dl class="grid grid-cols-2 gap-3 text-center">
             <div>
               <dt class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Esperado al corte</dt>

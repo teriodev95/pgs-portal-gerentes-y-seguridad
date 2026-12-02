@@ -48,8 +48,8 @@ const confirmar = () => {
       <label
         v-for="a in auditores"
         :key="a.id"
-        class="flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 transition-colors"
-        :class="auditorId === a.id ? 'border-blue-700 bg-blue-50' : 'border-slate-200 bg-white'"
+        class="flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border bg-white px-3 py-2 transition-colors"
+        :class="auditorId === a.id ? 'border-blue-700' : 'border-slate-200'"
       >
         <input v-model="auditorId" type="radio" name="auditor" :value="a.id" class="h-4 w-4 text-blue-700 focus:ring-blue-600" />
         <span class="min-w-0">

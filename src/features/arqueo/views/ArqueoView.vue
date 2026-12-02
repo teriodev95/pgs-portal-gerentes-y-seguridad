@@ -12,8 +12,8 @@ import PinField from '@/shared/components/forms/PinField.vue'
 import DenominationRow from '@/features/tabulator/components/DenominationRow.vue'
 import ArqueoPasos from '../components/ArqueoPasos.vue'
 import ArqueoDesglose from '../components/ArqueoDesglose.vue'
+import ArqueoEvaluacion from '../components/ArqueoEvaluacion.vue'
 import { useArqueo } from '../composables/useArqueo'
-import { TONO_ESTADO } from '../utils/arqueo'
 
 const router = useRouter()
 const $store = useStore()
@@ -156,7 +156,7 @@ const atras = () => {
           <p class="text-xs font-medium text-slate-500">Calculando el efectivo esperado…</p>
         </div>
 
-        <section v-else-if="!previa" class="space-y-3 rounded-lg border border-amber-300 bg-amber-50 p-4 text-center">
+        <section v-else-if="!previa" class="space-y-3 rounded-lg border bg-white p-4 text-center">
           <p class="text-sm text-slate-900">{{ errorPrevia }}</p>
           <button type="button" class="btn-primary w-full" @click="cargarPrevia">Reintentar</button>
         </section>
@@ -180,7 +180,7 @@ const atras = () => {
                   Actualizar
                 </button>
               </div>
-              <p v-if="errorPrevia" class="text-xs font-medium text-red-700" role="alert">{{ errorPrevia }}</p>
+              <p v-if="errorPrevia" class="text-xs font-semibold text-slate-900" role="alert">{{ errorPrevia }}</p>
             </div>
 
             <details class="border-t border-slate-200">
@@ -227,14 +227,7 @@ const atras = () => {
                 <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Contado</p>
                 <p class="text-xl font-bold leading-6 text-slate-900">{{ toCurrency(contado) }}</p>
               </div>
-              <p
-                v-if="evaluacion"
-                class="rounded-lg border px-3 py-1.5 text-sm font-bold"
-                :class="TONO_ESTADO[evaluacion.estado]"
-                role="status"
-              >
-                {{ evaluacion.texto }}
-              </p>
+              <ArqueoEvaluacion v-if="evaluacion" :evaluacion="evaluacion" class="text-right text-base" role="status" />
             </div>
             <button type="button" class="btn-primary w-full disabled:opacity-50" :disabled="cargandoPrevia" @click="irAFirmas">
               Continuar a firmas
@@ -246,9 +239,7 @@ const atras = () => {
       <!-- 3. Firmas -->
       <template v-else-if="previa && evaluacion">
         <section class="space-y-3 rounded-lg border bg-white p-4">
-          <p class="rounded-lg border px-3 py-2 text-center text-2xl font-bold" :class="TONO_ESTADO[evaluacion.estado]" role="status">
-            {{ evaluacion.texto }}
-          </p>
+          <ArqueoEvaluacion :evaluacion="evaluacion" class="text-center text-2xl" role="status" />
           <dl class="grid grid-cols-2 gap-3 text-center">
             <div>
               <dt class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Esperado</dt>
@@ -298,7 +289,7 @@ const atras = () => {
           />
         </section>
 
-        <p v-if="errorEnvio" class="rounded-lg border border-red-300 bg-red-50 p-3 text-sm font-medium text-red-800" role="alert">
+        <p v-if="errorEnvio" class="rounded-lg border border-slate-300 bg-white p-3 text-sm font-semibold text-slate-900" role="alert">
           {{ errorEnvio }}
         </p>
 

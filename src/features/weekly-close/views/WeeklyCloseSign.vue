@@ -280,7 +280,7 @@ onUnmounted(() => {
 
           <template v-if="firmaSeguridad">
             <p class="text-sm text-slate-900">
-              <span class="font-semibold text-green-700">Firma capturada:</span>
+              <span class="font-semibold">Firma capturada:</span>
               {{ firmaSeguridad.auditor.nombre }}
             </p>
             <p class="text-xs text-slate-500">Su PIN se valida al realizar el cierre.</p>

@@ -37,10 +37,10 @@ const alEscribir = (event: Event) => {
       maxlength="5"
       placeholder="• • • • •"
       class="pin-field block w-full rounded-lg border bg-gray-50 p-3 text-center text-lg tracking-[0.5em] text-slate-900 focus:border-blue-600 focus:ring-blue-600 disabled:bg-gray-100"
-      :class="error ? 'border-red-500' : 'border-gray-300'"
+      :class="error ? 'border-slate-900' : 'border-gray-300'"
       @input="alEscribir"
     />
-    <p v-if="error" :id="`${id}-error`" class="text-xs font-medium text-red-700" role="alert">{{ error }}</p>
+    <p v-if="error" :id="`${id}-error`" class="text-xs font-semibold text-slate-900" role="alert">{{ error }}</p>
   </div>
 </template>
 
