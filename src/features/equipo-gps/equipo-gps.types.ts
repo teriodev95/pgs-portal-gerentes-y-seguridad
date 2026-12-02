@@ -31,6 +31,8 @@ export interface GerenteEquipo {
   ubicacion: UbicacionGerente | null
   /** Sólo en `personal`: el Tipo de usuario (Regional, Seguridad). */
   puesto?: string
+  /** Sólo en `personal`: las sucursales de las gerencias que comparte con quien mira (`sucursal` es null si son varias). */
+  sucursales?: string[]
 }
 
 export interface EquipoRespuesta {

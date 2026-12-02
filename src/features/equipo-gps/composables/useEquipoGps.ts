@@ -79,7 +79,7 @@ export function useEquipoGps() {
   const sucursales = computed(() =>
     (equipo.value?.sucursales ?? []).map((codigo) => ({
       codigo,
-      n: conGerente.value.filter((g) => g.sucursal === codigo && pasaFiltro(g, filtro.value, '')).length
+      n: conGerente.value.filter((g) => pasaSucursal(g, codigo) && pasaFiltro(g, filtro.value, '')).length
     }))
   )
   /** Los que pasan ambos filtros (sin búsqueda): lo que pinta el mapa. */

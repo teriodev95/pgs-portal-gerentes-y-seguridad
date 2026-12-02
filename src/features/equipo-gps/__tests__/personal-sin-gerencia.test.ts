@@ -1,7 +1,7 @@
 // Personal sin gerencia (FAX issue #11): Seguridad recibe `personal` y lo ve en un grupo aparte, al final;
 // los grupos por sucursal de los gerentes quedan como estaban.
 import { describe, expect, it } from 'bun:test'
-import { agruparPorSucursal, etiqueta, GRUPO_PERSONAL, pasaFiltro } from '../equipo-gps.helpers'
+import { agruparPorSucursal, etiqueta, GRUPO_PERSONAL, pasaFiltro, pasaSucursal } from '../equipo-gps.helpers'
 import type { GerenteEquipo } from '../equipo-gps.types'
 
 const persona = (id: number, gerencia: string | null, sucursal: string | null, puesto?: string): GerenteEquipo => ({
@@ -27,5 +27,11 @@ describe('Personal sin gerencia', () => {
     expect(etiqueta(personal[1])).toBe('Regional')
     expect(pasaFiltro(personal[1], 'todos', 'regional')).toBe(true)
     expect(pasaFiltro(personal[1], 'todos', 'null')).toBe(false)
+  })
+  it('el personal de varias sucursales sale con el filtro de cualquiera de ellas (Víctor: GERDC y GERE)', () => {
+    const victor: GerenteEquipo = { ...persona(208, null, null, 'Regional'), sucursales: ['GERDC', 'GERE'] }
+    expect([pasaSucursal(victor, 'GERDC'), pasaSucursal(victor, 'GERE'), pasaSucursal(victor, 'GERM')]).toEqual([true, true, false])
+    expect(agruparPorSucursal([...gerentes, victor], 'todos', '', 'GERE').map((g) => g.gerentes.map((p) => p.id))).toEqual([[208]])
+    expect(pasaSucursal(gerentes[0], 'GERC')).toBe(false)
   })
 })

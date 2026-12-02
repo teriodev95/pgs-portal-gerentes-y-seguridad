@@ -398,9 +398,9 @@ export function agruparMarcadores(gerentes: GerenteEquipo[], zoom: number, radio
   }))
 }
 
-/** Filtro por sucursal además del de estado; `null` = todas. */
+/** Filtro por sucursal además del de estado; `null` = todas. El personal pasa si alguna de sus sucursales es esa. */
 export function pasaSucursal(gerente: GerenteEquipo, sucursal: string | null): boolean {
-  return !sucursal || gerente.sucursal === sucursal
+  return !sucursal || gerente.sucursal === sucursal || !!gerente.sucursales?.includes(sucursal)
 }
 
 const FILTRO_KEY = 'equipo-gps-filtro'

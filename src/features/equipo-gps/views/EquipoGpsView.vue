@@ -8,7 +8,7 @@ import EquipoGpsChips from '../components/EquipoGpsChips.vue'
 import EquipoGpsEstado from '../components/EquipoGpsEstado.vue'
 import EquipoGpsPanel from '../components/EquipoGpsPanel.vue'
 import { useEquipoGps } from '../composables/useEquipoGps'
-import { agoShort, agruparPorSucursal, colorDe, esSinSenal, estadoTexto, etiqueta, resumenGrupo, formatDistance, formatTime, initials, sucursalNombre, telUrl, textoAhora, titleCase, whatsappUrl } from '../equipo-gps.helpers'
+import { agoShort, agruparPorSucursal, colorDe, esSinSenal, estadoTexto, etiqueta, resumenGrupo, formatDistance, formatTime, initials, pasaSucursal, sucursalNombre, telUrl, textoAhora, titleCase, whatsappUrl } from '../equipo-gps.helpers'
 import { EQUIPO_GPS_DESPLEGABLE_DESDE } from '../equipo-gps.constants'
 import { equipoGpsService } from '../equipo-gps.service'
 import type { GerenteEquipo, ResumenHoy } from '../equipo-gps.types'
@@ -49,7 +49,7 @@ function alternar(codigo: string) {
   abiertos.value = estaAbierto(codigo) ? abiertos.value.filter((c) => c !== codigo) : [...abiertos.value, codigo]
 }
 const total = computed(() => grupos.value.reduce((n, g) => n + g.gerentes.length, 0))
-const conteos = computed(() => ({ todos: conGerente.value.filter((g) => !sucursalFiltro.value || g.sucursal === sucursalFiltro.value).length, activos: activos.value, sinSenal: sinSenal.value }))
+const conteos = computed(() => ({ todos: conGerente.value.filter((g) => pasaSucursal(g, sucursalFiltro.value)).length, activos: activos.value, sinSenal: sinSenal.value }))
 
 const actualizado = computed(() => {
   if (loading.value && !equipo.value) return 'Cargando…'
