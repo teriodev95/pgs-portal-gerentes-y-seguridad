@@ -116,6 +116,20 @@ export interface CreditoSinRegistro {
   tarifa: number;
 }
 
+/** Seguridad o Regional que puede firmar su presencia en el cierre (GET /cierres-semanales/auditores). */
+export interface AuditorCierre {
+  id: number;
+  usuario: string;
+  nombre: string;
+  puesto: string;
+}
+
+/** Firma del auditor presente. El PIN solo viaja al servidor, que lo valida; no se guarda. */
+export interface FirmaSeguridad {
+  auditor: AuditorCierre;
+  pin: string;
+}
+
 export interface CreateNewWeeklyClose {
   agencia: string;
   semana: number;
@@ -144,4 +158,7 @@ export interface CreateNewWeeklyClose {
   /** UsuarioID de quien hace el cierre (gerente o Seguridad/Regional) */
   cerrado_por: number;
   observaciones: string;
+  /** Opcionales: auditor presente y su PIN, que valida Elysia. */
+  seguridad_usuario_id?: number;
+  seguridad_pin?: string;
 }

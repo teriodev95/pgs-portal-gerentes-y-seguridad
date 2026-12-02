@@ -4,7 +4,7 @@ import type {
   IUploadVideoResponse,
   IWeeklyCloseWithIncome
 } from '@/features/weekly-close/types'
-import type { AgenciaDashboard, CreateNewWeeklyClose, CreditoSinRegistro } from '@/features/weekly-close/types/new-weekly.types'
+import type { AgenciaDashboard, AuditorCierre, CreateNewWeeklyClose, CreditoSinRegistro } from '@/features/weekly-close/types/new-weekly.types'
 import type { GetBaseProps } from '@/interfaces'
 import { toCurrency } from '@/shared/utils'
 
@@ -120,6 +120,29 @@ class WeeklyClosingService {
     })
   }
 
+  /** Seguridad y Regional activos de la gerencia: quienes pueden firmar su presencia en el cierre. */
+  async getAuditores(gerencia: string): Promise<AuditorCierre[]> {
+    const { data } = await this.apiElysia.get<{ data: AuditorCierre[] }>('/cierres-semanales/auditores', {
+      params: { gerencia }
+    })
+    return data.data
+  }
+
+  /**
+   * Auditor que firmó su presencia en un cierre ya guardado, o null si se firmó sin auditor.
+   * El cierre solo trae el id: el nombre sale de la lista de auditores de la gerencia.
+   */
+  async getSeguridadPresente({ agency, year, week }: GetBaseProps, gerencia: string) {
+    const { data } = await this.apiElysia.get<{
+      data: { seguridad_usuario_id: number | null; seguridad_firmado_at: string | null }
+    }>(`/cierres-semanales/buscar/${agency}/${year}/${week}`)
+    const { seguridad_usuario_id: id, seguridad_firmado_at: firmadoAt } = data.data
+    if (!id || !firmadoAt) return null
+
+    const auditor = (await this.getAuditores(gerencia)).find((a) => a.id === id)
+    return { nombre: auditor?.nombre ?? `Usuario ${id}`, firmadoAt }
+  }
+
   async createWeeklyClose(data: CreateNewWeeklyClose, agencyName: string, managementName: string, onClose?: () => void) {
     const summaryList = [
       `Comisión por cobranza: ${toCurrency(data.pago_comision_cobranza)}`,
@@ -136,6 +159,8 @@ class WeeklyClosingService {
           list: summaryList,
           onClose
         },
+        // Con firma de Seguridad el error se muestra en su paso (PIN incorrecto), no en el diálogo general.
+        skipErrorNotification: data.seguridad_usuario_id !== undefined,
         errorNotification: {
           title: 'Error al crear cierre semanal',
           message: 'No se pudo completar el cierre semanal. Por favor, verifica los datos e intenta nuevamente.',

@@ -1,4 +1,5 @@
-import { computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { isAxiosError } from 'axios'
 import { useRouter } from 'vue-router'
 import { useCierreSemanalStore, useSignStore } from '../stores'
 import { useStore } from '@/shared/stores'
@@ -7,6 +8,7 @@ import { totalEgresosAgente, transformToNewCreateCierre } from '../utils/weeklyC
 import { ROUTE_NAME } from '@/router'
 import { useNotification } from '@/shared/composables/useNotification'
 import { unsignedVideoUsers } from '../constants'
+import type { FirmaSeguridad } from '../types'
 
 export const useWeeklyClose = () => {
   const router = useRouter()
@@ -214,10 +216,14 @@ export const useWeeklyClose = () => {
   // MÉTODOS - Guardar cierre
   // ============================================================================
 
+  /** Motivo por el que Elysia rechazó la firma de Seguridad (PIN incorrecto); se muestra en su paso. */
+  const errorFirmaSeguridad = ref<string | null>(null)
+
   /**
-   * Guarda el cierre semanal en la API usando la nueva API de Elysia
+   * Guarda el cierre semanal en la API usando la nueva API de Elysia.
+   * `seguridad`: auditor presente y su PIN; lo valida el servidor.
    */
-  const saveWeeklyClose = async (onSuccess?: () => void): Promise<boolean> => {
+  const saveWeeklyClose = async (onSuccess?: () => void, seguridad?: FirmaSeguridad): Promise<boolean> => {
     if (!store.weeklyClose || !management.value) {
       showError('Datos incompletos, no se puede guardar el cierre semanal sin información completa')
       return false
@@ -225,6 +231,7 @@ export const useWeeklyClose = () => {
 
     try {
       store.setLoading(true)
+      errorFirmaSeguridad.value = null
 
       // Preparar datos para envío usando la nueva transformación
       const cierreData = transformToNewCreateCierre(
@@ -232,7 +239,8 @@ export const useWeeklyClose = () => {
         signStore.agentVerificationVideoUrl || '',
         signStore.managerVerificationVideoUrl || '',
         globalStore.user?.usuarioId ?? 0, // quien cierra: gerente o Seguridad/Regional con sesión
-        '' // observaciones - vacío por defecto
+        '', // observaciones - vacío por defecto
+        seguridad
       )
 
       // Guardar cierre usando la nueva API de Elysia y crear comisión
@@ -252,6 +260,13 @@ export const useWeeklyClose = () => {
       return true
     } catch (error) {
       console.error('Error guardando el cierre semanal:', error)
+      // Con firma de Seguridad el servicio no abre el diálogo de error: se avisa aquí.
+      if (seguridad) {
+        const respuesta = isAxiosError(error) ? error.response : undefined
+        const mensaje = respuesta?.data?.error || 'No se pudo completar el cierre semanal. Intenta nuevamente.'
+        if (respuesta?.status === 400) errorFirmaSeguridad.value = mensaje
+        else showError(mensaje)
+      }
       return false
     } finally {
       store.setLoading(false)
@@ -349,6 +364,7 @@ export const useWeeklyClose = () => {
 
     // Métodos de guardado
     saveWeeklyClose,
+    errorFirmaSeguridad,
 
     // Métodos de navegación
     navigateBack,

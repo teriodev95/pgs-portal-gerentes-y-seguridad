@@ -3,6 +3,8 @@ import { computed, onBeforeMount, onUnmounted, ref } from 'vue'
 import { STEPS } from '@/features/weekly-close/constants'
 import { useSignWeeklyClose } from '@/features/weekly-close/composables/useSignWeeklyClose'
 import { useWeeklyClose } from '@/features/weekly-close/composables/useWeeklyClose'
+import { weeklyClosingService } from '@/features/weekly-close/services/weekly-close.service'
+import type { AuditorCierre, FirmaSeguridad } from '@/features/weekly-close/types'
 import {
   Drawer,
   DrawerContent,
@@ -22,6 +24,7 @@ import InputValidation from '@/shared/components/forms/InputValidation.vue'
 import LabelForm from '@/shared/components/forms/LabelForm.vue'
 import MainCT from '@/shared/components/ui/MainCT.vue'
 import NavbarCT from '@/shared/components/ui/NavbarCT.vue'
+import SeguridadPresente from '@/features/weekly-close/components/SeguridadPresente.vue'
 import SlideUnlock from 'vue-slide-unlock'
 import TextCT from '@/shared/components/ui/TextCT.vue'
 import VerificationButton from '@/features/weekly-close/components/VerificationButton.vue'
@@ -34,6 +37,8 @@ const {
   isAgencyVacant,
   isAgencyActive,
   saveWeeklyClose,
+  errorFirmaSeguridad,
+  management,
   isLoading,
   initializeWeeklyClose
 } = useWeeklyClose()
@@ -81,6 +86,12 @@ const {
 // ============================================================================
 const isSecurityPinDrawerOpen = ref(false)
 const vueSlideUnlockRef = ref()
+
+// Seguridad presente (opcional): auditores de la gerencia y la firma capturada.
+// La firma vive solo en esta pantalla; el PIN no se guarda ni se compara aquí.
+const auditores = ref<AuditorCierre[]>([])
+const firmaSeguridad = ref<FirmaSeguridad | null>(null)
+const auditorRechazado = ref<AuditorCierre | null>(null)
 
 // ============================================================================
 // COMPUTED
@@ -161,11 +172,37 @@ const handleOnBack = () => {
 }
 
 /**
+ * Guarda la firma del auditor presente y vuelve al resumen
+ */
+const confirmarSeguridad = (firma: FirmaSeguridad) => {
+  firmaSeguridad.value = firma
+  errorFirmaSeguridad.value = null
+  goToStep(STEPS.HOME)
+}
+
+/**
+ * Quita la firma del auditor: el cierre se firma como siempre
+ */
+const quitarSeguridad = () => {
+  firmaSeguridad.value = null
+  auditorRechazado.value = null
+  errorFirmaSeguridad.value = null
+  goToStep(STEPS.HOME)
+}
+
+/**
  * Maneja el evento de completado del slide unlock
  */
 const handleSlideUnlockCompletion = async () => {
-  await handleSubmit(() => saveWeeklyClose(navigateBackToWeeklyClose))
+  await handleSubmit(() => saveWeeklyClose(navigateBackToWeeklyClose, firmaSeguridad.value ?? undefined))
   vueSlideUnlockRef.value?.reset()
+
+  // Elysia rechazó el PIN del auditor: se corrige en su paso; lo demás del cierre queda como estaba.
+  if (errorFirmaSeguridad.value) {
+    auditorRechazado.value = firmaSeguridad.value?.auditor ?? null
+    firmaSeguridad.value = null
+    goToStep(STEPS.SECURITY_PRESENT)
+  }
 }
 
 // ============================================================================
@@ -174,6 +211,11 @@ const handleSlideUnlockCompletion = async () => {
 onBeforeMount(async () => {
   if (!weeklyClose.value && !isLoading.value) {
     await initializeWeeklyClose()
+  }
+
+  // Sin auditores (o si la lista no carga) el paso no se ofrece y el cierre se firma como siempre.
+  if (management.value) {
+    auditores.value = await weeklyClosingService.getAuditores(management.value).catch(() => [])
   }
 })
 
@@ -228,6 +270,34 @@ onUnmounted(() => {
             </div>
           </div>
         </CardContainer>
+
+        <!-- Seguridad presente: opcional, solo si la gerencia tiene auditores -->
+        <section v-if="auditores.length" class="space-y-3 rounded-lg border bg-white p-4" aria-labelledby="seguridad-titulo">
+          <div class="flex items-baseline justify-between gap-2">
+            <h2 id="seguridad-titulo" class="text-lg font-bold leading-6 text-slate-900">Seguridad presente</h2>
+            <span class="text-xs font-medium text-slate-500">Opcional</span>
+          </div>
+
+          <template v-if="firmaSeguridad">
+            <p class="text-sm text-slate-900">
+              <span class="font-semibold text-green-700">Firma capturada:</span>
+              {{ firmaSeguridad.auditor.nombre }}
+            </p>
+            <p class="text-xs text-slate-500">Su PIN se valida al realizar el cierre.</p>
+            <button type="button" class="btn-primary-outline w-full" :disabled="isSubmitting" @click="quitarSeguridad">
+              Quitar firma de Seguridad
+            </button>
+          </template>
+
+          <template v-else>
+            <p class="text-sm text-slate-600">
+              Si un auditor supervisa este cierre, puede firmar con su PIN. Sin auditor, el cierre se realiza igual.
+            </p>
+            <button type="button" class="btn-primary-outline w-full" :disabled="isSubmitting" @click="goToStep(STEPS.SECURITY_PRESENT)">
+              Agregar firma de Seguridad
+            </button>
+          </template>
+        </section>
 
         <CardContainer>
           <CommissionSummary v-if="weeklyClose" :commissions="weeklyClose.egresosGerente" />
@@ -285,6 +355,16 @@ onUnmounted(() => {
           </BtnComponent>
         </CardContainer>
       </template>
+
+      <!-- SECURITY_PRESENT - Firma opcional del auditor presente -->
+      <SeguridadPresente
+        v-if="currentStep === STEPS.SECURITY_PRESENT"
+        :auditores="auditores"
+        :elegido="firmaSeguridad?.auditor ?? auditorRechazado"
+        :error="errorFirmaSeguridad"
+        @confirmar="confirmarSeguridad"
+        @omitir="quitarSeguridad"
+      />
 
       <!-- GERENT_PIN_CAMERA - Verificación del gerente -->
       <CardContainer v-if="currentStep === STEPS.GERENT_PIN_CAMERA">

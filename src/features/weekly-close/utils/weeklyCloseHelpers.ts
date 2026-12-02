@@ -1,5 +1,5 @@
 import type { IEgresosAgente, IWeeklyCloseWithIncome } from '../types'
-import type { CreateNewWeeklyClose } from '../types/new-weekly.types'
+import type { CreateNewWeeklyClose, FirmaSeguridad } from '../types/new-weekly.types'
 
 /** Total de egresos del agente: asignaciones previas + otros egresos + efectivo entregado. */
 export const totalEgresosAgente = ({
@@ -17,7 +17,8 @@ export const transformToNewCreateCierre = (
   uidVerificacionAgente: string,
   uidVerificacionGerente: string,
   cerradoPor: number,
-  observaciones: string = ''
+  observaciones: string = '',
+  seguridad?: FirmaSeguridad
 ): CreateNewWeeklyClose => {
   return {
     agencia: weeklyClose.resumenSemanal.agencia,
@@ -47,6 +48,7 @@ export const transformToNewCreateCierre = (
     uid_verificacion_agente: uidVerificacionAgente,
     uid_verificacion_gerente: uidVerificacionGerente,
     cerrado_por: cerradoPor,
-    observaciones
+    observaciones,
+    ...(seguridad && { seguridad_usuario_id: seguridad.auditor.id, seguridad_pin: seguridad.pin })
   }
 }

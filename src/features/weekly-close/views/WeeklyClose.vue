@@ -1,5 +1,7 @@
 <script lang="ts" setup>
-import { computed, onBeforeMount } from 'vue'
+import { computed, onBeforeMount, ref } from 'vue'
+import { weeklyClosingService } from '@/features/weekly-close/services/weekly-close.service'
+import { formatHoraMx } from '@/shared/utils'
 import { useWeeklyClose } from '@/features/weekly-close/composables/useWeeklyClose'
 import { useCierreSemanalModal } from '@/features/weekly-close/composables/useCierreSemanalModal'
 import { useCreditosSinRegistro } from '@/features/weekly-close/composables/useCreditosSinRegistro'
@@ -32,6 +34,8 @@ const {
   isLoading,
   isClosingLocked,
   error,
+  currentDate,
+  management,
 
   // Métodos
   initializeWeeklyClose,
@@ -63,6 +67,20 @@ const {
   cargar: cargarSinRegistro,
   registrarNoPagos
 } = useCreditosSinRegistro()
+
+// Auditor que firmó su presencia en el cierre ya guardado: «NOMBRE · hh:mm»
+const seguridadPresente = ref<string | null>(null)
+
+const cargarSeguridadPresente = async () => {
+  if (!agency.value?.agencia || !management.value) return
+  const firma = await weeklyClosingService
+    .getSeguridadPresente(
+      { agency: agency.value.agencia, year: currentDate.value.year, week: currentDate.value.week },
+      management.value
+    )
+    .catch(() => null) // dato de consulta: si no carga, el cierre se ve igual
+  seguridadPresente.value = firma && `${firma.nombre} · ${formatHoraMx(firma.firmadoAt)}`
+}
 
 /**
  * ------------------------------------------
@@ -120,7 +138,9 @@ const handleContinue = async () => {
  */
 onBeforeMount(async () => {
   await initializeWeeklyClose()
-  if (weeklyClose.value && !isClosingLocked.value) await cargarSinRegistro()
+  if (!weeklyClose.value) return
+  if (isClosingLocked.value) await cargarSeguridadPresente()
+  else await cargarSinRegistro()
 })
 
 // NO limpiamos el store en onUnmounted porque podemos navegar
@@ -164,6 +184,10 @@ onBeforeMount(async () => {
           <TextCT variant="title" class="flex items-center justify-between gap-2">
             Status
             <BadgetCT value="Cerrado" variant="green" />
+          </TextCT>
+
+          <TextCT v-if="seguridadPresente">
+            Seguridad: <span class="font-semibold text-slate-900">{{ seguridadPresente }}</span>
           </TextCT>
 
           <BtnComponent @click="navigateToCorrection" full-width>
