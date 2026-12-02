@@ -34,9 +34,11 @@ import {
   CalendarCheck,
   CalendarSearch,
   Banknote,
+  Scale,
 } from 'lucide-vue-next'
 import { hasCashReportPermission } from '@/features/cash-report/cash-report.constants'
 import { hasEquipoGpsPermission } from '@/features/equipo-gps/equipo-gps.constants'
+import { puedeArquear } from '@/features/arqueo/arqueo.constants'
 
 /**
  * Tipos para el menú
@@ -172,6 +174,14 @@ export function useHomeMenu() {
       route: ROUTE_NAME.EQUIPO_GPS,
       disabled: !hasEquipoGpsPermission($store.user),
       description: 'Gerentes hoy'
+    },
+    {
+      id: 'arqueo',
+      title: 'Arqueo',
+      icon: Scale,
+      route: ROUTE_NAME.ARQUEO,
+      disabled: !puedeArquear($store.user?.tipo),
+      description: 'Contar y firmar'
     },
     {
       id: 'detalles',

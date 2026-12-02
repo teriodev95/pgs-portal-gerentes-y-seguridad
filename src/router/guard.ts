@@ -4,6 +4,7 @@ import { ROUTE_NAME } from '.'
 import { getCashReportBranches, hasCashReportPermission } from '@/features/cash-report/cash-report.constants'
 import { AGENDA_RELEASED } from '@/features/security-agenda/constants'
 import { hasEquipoGpsPermission } from '@/features/equipo-gps/equipo-gps.constants'
+import { puedeArquear } from '@/features/arqueo/arqueo.constants'
 
 export const AuthGuard: NavigationGuard = (to, from, next) => {
   const $store = useStore()
@@ -32,6 +33,11 @@ export const CashReportGuard: NavigationGuard = (_to, _from, next) => {
   const $store = useStore()
   const hasAccess = hasCashReportPermission($store.user) && getCashReportBranches($store.user).length > 0
   if (hasAccess) next()
+  else next({ name: ROUTE_NAME.DASHBOARD_HOME })
+}
+
+export const ArqueoGuard: NavigationGuard = (_to, _from, next) => {
+  if (puedeArquear(useStore().user?.tipo)) next()
   else next({ name: ROUTE_NAME.DASHBOARD_HOME })
 }
 

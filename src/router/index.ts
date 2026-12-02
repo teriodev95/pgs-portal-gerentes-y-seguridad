@@ -1,4 +1,4 @@
-import { AgendaGuard, AuthGuard, CashReportGuard, EquipoGpsGuard } from './guard'
+import { AgendaGuard, ArqueoGuard, AuthGuard, CashReportGuard, EquipoGpsGuard } from './guard'
 import { createRouter, createWebHistory } from 'vue-router'
 import { ROUTE_NAME } from './names'
 // Pages
@@ -165,6 +165,24 @@ const router = createRouter({
           name: ROUTE_NAME.EQUIPO_GPS_DETALLE,
           beforeEnter: EquipoGpsGuard,
           component: () => import('@/features/equipo-gps/views/EquipoGpsDetalleView.vue')
+        },
+        {
+          path: 'arqueo',
+          name: ROUTE_NAME.ARQUEO,
+          beforeEnter: ArqueoGuard,
+          component: () => import('@/features/arqueo/views/ArqueoView.vue')
+        },
+        {
+          path: 'arqueo/mis-arqueos',
+          name: ROUTE_NAME.ARQUEO_LISTA,
+          beforeEnter: ArqueoGuard,
+          component: () => import('@/features/arqueo/views/MisArqueosView.vue')
+        },
+        {
+          path: 'arqueo/:id(\\d+)',
+          name: ROUTE_NAME.ARQUEO_DETALLE,
+          beforeEnter: ArqueoGuard,
+          component: () => import('@/features/arqueo/views/ArqueoDetalleView.vue')
         },
         {
           path: 'incident',
