@@ -271,6 +271,7 @@ const destino = computed<DestinoMapa | null>(() => {
 function abrirHoja(cual: number | 'persona') {
   const abierta = destino.value !== null
   hoja.value = cual
+  if (cual === 'persona') pistaActual.value = null // un solo punto resaltado: el de la hoja
   if (abierta) medirHoja(altoHoja.value)
 }
 function medirHoja(px: number) {
@@ -359,8 +360,8 @@ const titulo = computed(() => titleCase(gerente.value?.nombre))
       <p v-if="aviso" class="pointer-events-none absolute left-1/2 top-24 z-[650] -translate-x-1/2 whitespace-nowrap rounded-full bg-slate-900/85 px-4 py-2 text-[13px] font-medium text-white" role="status">{{ aviso }}</p>
     </Transition>
 
-    <!-- Abajo, al alcance del pulgar: Ruta | Solo paradas, En vivo, Seguir y Centrar (con el panel completo se ocultan: el mapa ya no se ve) -->
-    <div v-show="nivel < 2" class="pointer-events-none absolute inset-x-4 z-[600] flex items-end justify-between gap-2" :style="{ bottom: `${altoPanel + 16}px` }">
+    <!-- Abajo, al alcance del pulgar: Ruta | Solo paradas, En vivo, Seguir y Centrar (con el panel completo o la hoja «Cómo llegar» se ocultan) -->
+    <div v-show="nivel < 2 && !destino" class="pointer-events-none absolute inset-x-4 z-[600] flex items-end justify-between gap-2" :style="{ bottom: `${altoPanel + 16}px` }">
       <div class="flex min-w-0 flex-col items-start gap-2">
         <div class="pointer-events-auto grid h-10 grid-cols-2 rounded-xl bg-white p-1 text-[13px] font-semibold shadow-[0_2px_8px_rgba(15,23,42,0.16)]" role="group" aria-label="Qué se dibuja">
           <button type="button" class="rounded-lg px-3 transition-colors" :class="!soloParadas ? 'bg-blue-600 text-white' : 'text-slate-600 active:bg-slate-100'" :aria-pressed="!soloParadas" @click="ponerSoloParadas(false)">Ruta</button>
