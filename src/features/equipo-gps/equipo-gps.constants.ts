@@ -15,6 +15,9 @@ export const EQUIPO_GPS_POLL_MS = 60_000
 /** Azul de acción de Xpress (MOX): sólo acciones y lo seleccionado; el recorrido lo usa como color base. */
 export const EQUIPO_GPS_COLOR = '#2563eb'
 
+/** Arriba de este radio (m) la ubicación se avisa como aproximada en la hoja «Iniciar navegación». */
+export const EQUIPO_GPS_PRECISION_DUDOSA_M = 100
+
 /** Nombre corto de cada sucursal por el código que trae FAX en `gerencia.sucursal`. */
 export const SUCURSALES: Record<string, string> = {
   GERC: 'Capital',

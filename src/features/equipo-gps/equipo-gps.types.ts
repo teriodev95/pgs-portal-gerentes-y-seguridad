@@ -121,6 +121,19 @@ export interface Pista {
 }
 
 /** `/equipo/:id/ultima`: la última captura para «En vivo» (< 300 B) y, con `estela=1`, los últimos 15 min. */
+/** Lo que confirma la hoja «Iniciar navegación» antes de salir a Google Maps: de quién, qué, cuándo y si hay duda. */
+export interface DestinoMapa {
+  lugar: [number, number]
+  nombre: string
+  rol: string
+  /** «Parada 3 de 8», «En vivo» o «Última ubicación». */
+  que: string
+  vivo: boolean
+  cuando: string
+  /** Sólo si la ubicación está vieja o es poco precisa; se dice sin alarmar. */
+  aviso: string | null
+}
+
 export interface UltimaPosicion {
   user_id: number
   estado: 'activo' | 'sin_senal' | 'sin_hoy' | 'fuera_horario'

@@ -58,8 +58,13 @@ function onReady(map: LeafletMap) {
   encuadrar()
 }
 
+/** Deja el punto a la vista arriba de una hoja de `abajo` px, sin cambiar el zoom; sólo se mueve si quedaba tapado. */
+function asomar(lugar: [number, number], abajo: number) {
+  mapa.value?.panInside(lugar, { paddingTopLeft: [24, 136], paddingBottomRight: [24, abajo + 24] })
+}
+
 watch(() => ubicados.value.map((g) => g.id).join(','), encuadrar)
-defineExpose({ encuadrar })
+defineExpose({ encuadrar, asomar })
 </script>
 
 <template>

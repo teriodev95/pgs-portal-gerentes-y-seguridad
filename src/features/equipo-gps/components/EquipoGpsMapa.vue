@@ -29,8 +29,15 @@ const props = defineProps<{
   /** Modo «En vivo»: estela de los últimos minutos y pulso del marcador (sólo con señal fresca). */
   estela?: [number, number, string][] | null
   pulsa?: boolean
+  /** La hoja «Iniciar navegación» está abierta sobre la persona: su punto lleva un anillo. */
+  personaSeleccionada?: boolean
 }>()
-const emit = defineEmits<{ (e: 'parada', index: number): void; (e: 'arrastre'): void; (e: 'zoom', zoom: number): void }>()
+const emit = defineEmits<{
+  (e: 'parada', index: number): void
+  (e: 'persona'): void
+  (e: 'arrastre'): void
+  (e: 'zoom', zoom: number): void
+}>()
 
 const BANDS = 12
 const mapa = ref<LeafletMap>()
@@ -215,7 +222,12 @@ function seguir(lugar: [number, number]) {
 
 watch(bandas, encuadrar)
 watch(() => props.soloParadas, encuadrar)
-defineExpose({ encuadrar, centrar, seguir })
+/** Deja el punto a la vista arriba de una hoja de `abajo` px, sin cambiar el zoom; sólo se mueve si quedaba tapado. */
+function asomar(lugar: [number, number], abajo: number) {
+  mapa.value?.panInside(lugar, { paddingTopLeft: [24, 96], paddingBottomRight: [24, abajo + 24], animate: !reducido })
+}
+
+defineExpose({ encuadrar, centrar, seguir, asomar })
 </script>
 
 <template>
@@ -393,6 +405,15 @@ defineExpose({ encuadrar, centrar, seguir })
       :class-name="'equipo-gps-pulso'"
     />
     <LCircleMarker
+      v-if="ubicacion && personaSeleccionada"
+      :lat-lng="[ubicacion.lat, ubicacion.lon]"
+      :radius="15"
+      :color="EQUIPO_GPS_COLOR"
+      :weight="3"
+      :fill="false"
+      :interactive="false"
+    />
+    <LCircleMarker
       v-if="ubicacion"
       :lat-lng="[ubicacion.lat, ubicacion.lon]"
       :radius="8"
@@ -408,6 +429,16 @@ defineExpose({ encuadrar, centrar, seguir })
         {{ etiquetaFin }}
       </LTooltip>
     </LCircleMarker>
+    <!-- Toque de 44 px sobre la persona (el punto mide 22): abre la hoja «Iniciar navegación». -->
+    <LCircleMarker
+      v-if="ubicacion"
+      :lat-lng="[ubicacion.lat, ubicacion.lon]"
+      :radius="22"
+      :stroke="false"
+      :fill-opacity="0"
+      :options="{ bubblingMouseEvents: false }"
+      @click="emit('persona')"
+    />
   </MapWidget>
 </template>
 

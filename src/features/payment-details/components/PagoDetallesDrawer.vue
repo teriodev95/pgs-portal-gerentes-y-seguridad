@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { latLng } from 'leaflet'
 import { useStore } from '@/shared/stores'
-import { toCurrency } from '@/shared/utils'
+import { abrirComoLlegar, toCurrency } from '@/shared/utils'
 import { tipoBadgeClass, tipoPagoLabel } from '../constants'
 import { fechaLarga, parseRemanenteAdelanto } from '../helpers'
 import type { IPayment } from '../types'
@@ -51,10 +51,7 @@ const ubicacion = computed(() =>
 )
 
 function comoLlegar() {
-  if (!ubicacion.value) return
-  const { lat, lng } = ubicacion.value
-  const url = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`
-  window.open(url, '_blank', 'noopener,noreferrer')
+  if (ubicacion.value) abrirComoLlegar(ubicacion.value.lat, ubicacion.value.lng)
 }
 
 // ID legible + copiar con feedback (soporte siempre pide el ID completo)

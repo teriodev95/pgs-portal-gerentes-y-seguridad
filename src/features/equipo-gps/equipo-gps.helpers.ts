@@ -1,8 +1,8 @@
 // Funciones puras del recorrido, copiadas de MOX `modules/rastreo-gps/helpers.ts` (routeBands, routeEnds,
 // shade, pointAge, isFresh) y adaptadas al contrato compacto de FAX para PGS (vértices como arreglos).
 // Así PGS y MOX pintan idéntico: línea clara al inicio, oscura al final; huecos punteados sin unir.
-import type { EstadoGerente, EventoDia, FiltroEquipo, GerenteEquipo, MarcadorMapa, PilaParadas, Pista, RangoHoras, RecorridoHoy, Vertice } from './equipo-gps.types'
-import { SUCURSALES } from './equipo-gps.constants'
+import type { DestinoMapa, EstadoGerente, EventoDia, FiltroEquipo, GerenteEquipo, MarcadorMapa, PilaParadas, Pista, RangoHoras, RecorridoHoy, UbicacionGerente, Vertice } from './equipo-gps.types'
+import { EQUIPO_GPS_PRECISION_DUDOSA_M, SUCURSALES } from './equipo-gps.constants'
 
 export type Position = [number, number]
 
@@ -625,6 +625,39 @@ export function pistas(recorrido: RecorridoHoy, enVivo: boolean): Pista[] {
   })
   lista.push({ tipo: 'fin', titulo: enVivo ? 'Último punto' : 'Fin', detalle: formatTime(ends.end[2]), lugar: [ends.end[0], ends.end[1]], parada: null })
   return lista
+}
+
+const capital = (texto: string) => texto.charAt(0).toUpperCase() + texto.slice(1)
+const quien = (gerente: GerenteEquipo) => ({ nombre: titleCase(gerente.nombre), rol: `${etiqueta(gerente)} · ${sucursalNombre(gerente.sucursal)}` })
+
+/** La hoja de una parada del día que se ve: cuál es, el día, a qué hora llegó y cuánto estuvo. */
+export function destinoParada(gerente: GerenteEquipo, recorrido: RecorridoHoy, index: number, fecha: string, hoy: string): DestinoMapa {
+  const parada = recorrido.paradas[index]
+  return {
+    lugar: [parada.lat, parada.lon],
+    ...quien(gerente),
+    que: `Parada ${index + 1} de ${recorrido.paradas.length}`,
+    vivo: false,
+    cuando: `${fecha === hoy ? 'Hoy' : dayLabelCorto(fecha)} · llegó ${formatTime(parada.inicio)} · estuvo ${formatDuration(parada.segundos)}`,
+    aviso: null
+  }
+}
+
+/** La hoja de la persona: «En vivo» sólo con señal fresca; si no, su última ubicación, vieja o imprecisa dicho tal cual. */
+export function destinoPersona(gerente: GerenteEquipo, ubicacion: UbicacionGerente, enVivo: boolean, now: number): DestinoMapa {
+  const fresca = isFresh(ubicacion.registrado_at, now)
+  const avisos = [
+    fresca ? '' : 'Puede que ya no esté ahí',
+    ubicacion.precision_m > EQUIPO_GPS_PRECISION_DUDOSA_M ? `ubicación aproximada (±${Math.round(ubicacion.precision_m)} m)` : ''
+  ].filter(Boolean)
+  return {
+    lugar: [ubicacion.lat, ubicacion.lon],
+    ...quien(gerente),
+    que: enVivo && fresca ? 'En vivo' : 'Última ubicación',
+    vivo: enVivo && fresca,
+    cuando: capital(`${agoShort(ubicacion.registrado_at, now)} · ${formatTime(ubicacion.registrado_at)}`),
+    aviso: avisos.length ? capital(avisos.join(' · ')) : null
+  }
 }
 
 const SOLO_PARADAS_KEY = 'equipo-gps-solo-paradas'

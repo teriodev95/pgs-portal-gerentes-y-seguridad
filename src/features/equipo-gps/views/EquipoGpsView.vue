@@ -2,13 +2,14 @@
 import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useLocalStorage } from '@vueuse/core'
-import { BatteryLow, BatteryMedium, ChevronRight, ChevronLeft, Crosshair, Layers, MessageCircle, Phone, Search, X } from 'lucide-vue-next'
+import { BatteryLow, BatteryMedium, ChevronRight, ChevronLeft, Crosshair, Layers, MessageCircle, Navigation, Phone, Search, X } from 'lucide-vue-next'
 import { ROUTE_NAME } from '@/router'
 import EquipoGpsChips from '../components/EquipoGpsChips.vue'
+import EquipoGpsComoLlegar from '../components/EquipoGpsComoLlegar.vue'
 import EquipoGpsEstado from '../components/EquipoGpsEstado.vue'
 import EquipoGpsPanel from '../components/EquipoGpsPanel.vue'
 import { useEquipoGps } from '../composables/useEquipoGps'
-import { agoShort, agruparPorSucursal, colorDe, esSinSenal, estadoTexto, etiqueta, resumenGrupo, formatDistance, formatTime, initials, pasaSucursal, sucursalNombre, telUrl, textoAhora, titleCase, whatsappUrl } from '../equipo-gps.helpers'
+import { agoShort, agruparPorSucursal, colorDe, destinoPersona, esSinSenal, estadoTexto, etiqueta, resumenGrupo, formatDistance, formatTime, initials, pasaSucursal, sucursalNombre, telUrl, textoAhora, titleCase, whatsappUrl } from '../equipo-gps.helpers'
 import { EQUIPO_GPS_DESPLEGABLE_DESDE } from '../equipo-gps.constants'
 import { equipoGpsService } from '../equipo-gps.service'
 import type { GerenteEquipo, ResumenHoy } from '../equipo-gps.types'
@@ -30,7 +31,7 @@ const grupo = ref<GerenteEquipo[] | null>(null)
 const leyenda = ref(false)
 const panelAbierto = ref(false)
 const altoPanel = ref(0)
-const mapa = ref<{ encuadrar: () => void }>()
+const mapa = ref<{ encuadrar: () => void; asomar: (lugar: [number, number], abajo: number) => void }>()
 
 const grupos = computed(() => agruparPorSucursal(gerentes.value, filtro.value, busqueda.value, sucursalFiltro.value))
 
@@ -112,6 +113,17 @@ watch([filtro, sucursalFiltro], () => {
 })
 const hayPanel = computed(() => !!seleccionado.value || !!grupo.value)
 watch(hayPanel, (abierto) => { if (!abierto) altoPanel.value = 0 })
+
+// «Cómo llegar» de la ficha: la hoja «Iniciar navegación» con su última ubicación; se cierra al cambiar de persona.
+const hojaAbierta = ref(false)
+const destino = computed(() => {
+  const g = seleccionado.value
+  return hojaAbierta.value && g?.ubicacion ? destinoPersona(g, g.ubicacion, false, now.value) : null
+})
+watch(seleccionado, () => (hojaAbierta.value = false))
+function medirHoja(px: number) {
+  if (destino.value) mapa.value?.asomar(destino.value.lugar, px)
+}
 
 // Jalar para actualizar: con la lista arriba, arrastrar hacia abajo más de 64 px recarga.
 const tiron = ref(0)
@@ -425,6 +437,14 @@ function tiraFin() {
           <a :href="telUrl(resumen.telefono)" class="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-blue-600 text-[16px] font-semibold text-blue-700 active:bg-blue-50"><Phone class="size-4" /> Llamar</a>
           <a :href="whatsappUrl(resumen.telefono)" target="_blank" rel="noopener" class="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-blue-600 text-[16px] font-semibold text-blue-700 active:bg-blue-50"><MessageCircle class="size-4" /> WhatsApp</a>
         </div>
+        <button
+          v-if="seleccionado.ubicacion"
+          type="button"
+          class="mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-blue-600 text-[16px] font-semibold text-blue-700 active:bg-blue-50"
+          @click="hojaAbierta = true"
+        >
+          <Navigation class="size-4" /> Cómo llegar
+        </button>
         <div class="mt-2 grid grid-cols-2 gap-2">
           <button
             type="button"
@@ -455,5 +475,6 @@ function tiraFin() {
         </li>
       </ul>
     </EquipoGpsPanel>
+    <EquipoGpsComoLlegar v-if="destino" :destino="destino" @cerrar="hojaAbierta = false" @altura="medirHoja" />
   </div>
 </template>

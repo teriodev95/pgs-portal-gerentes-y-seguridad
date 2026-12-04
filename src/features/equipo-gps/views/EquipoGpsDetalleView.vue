@@ -7,18 +7,19 @@ import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, r
 import { useRoute, useRouter } from 'vue-router'
 import { useDocumentVisibility, useIntervalFn } from '@vueuse/core'
 import { BatteryMedium, ChevronLeft, Clock3, Crosshair, LocateFixed, MessageCircle, Phone, X } from 'lucide-vue-next'
+import EquipoGpsComoLlegar from '../components/EquipoGpsComoLlegar.vue'
 import EquipoGpsEstado from '../components/EquipoGpsEstado.vue'
 import EquipoGpsFiltroHoras from '../components/EquipoGpsFiltroHoras.vue'
 import EquipoGpsNavegador from '../components/EquipoGpsNavegador.vue'
 import EquipoGpsPanel from '../components/EquipoGpsPanel.vue'
 import { useEquipoGps } from '../composables/useEquipoGps'
 import {
-  agoShort, clock, colorDe, dayLabelCorto, epochAHora, etiqueta, formatDistance, formatTime, guardarSoloParadas,
+  agoShort, clock, colorDe, dayLabelCorto, destinoParada, destinoPersona, epochAHora, etiqueta, formatDistance, formatTime, guardarSoloParadas,
   horaAEpoch, hoyMexico, isFresh, leerSoloParadas, lineaDelDia, notaMismoLugar, paradasCoincidentes,
   pistas as armarPistas, sliceDay, sucursalNombre, telUrl, titleCase, whatsappUrl
 } from '../equipo-gps.helpers'
 import { equipoGpsError, equipoGpsService } from '../equipo-gps.service'
-import type { DiaConDatos, EventoDia, RangoHoras, RecorridoHoy, UltimaPosicion } from '../equipo-gps.types'
+import type { DestinoMapa, DiaConDatos, EventoDia, RangoHoras, RecorridoHoy, UltimaPosicion } from '../equipo-gps.types'
 
 // El mapa (Leaflet) se descarga sólo al llegar aquí; la lista nunca lo paga.
 const EquipoGpsMapa = defineAsyncComponent(() => import('../components/EquipoGpsMapa.vue'))
@@ -141,7 +142,12 @@ const chipFiltro = computed(() => {
 const NIVELES = [0.24, 0.5, 0.85]
 const nivel = ref(0)
 const altoPanel = ref(0)
-const mapa = ref<{ encuadrar: () => void; centrar: (lugar: [number, number], zoom?: number) => void; seguir: (lugar: [number, number]) => void }>()
+const mapa = ref<{
+  encuadrar: () => void
+  centrar: (lugar: [number, number], zoom?: number) => void
+  seguir: (lugar: [number, number]) => void
+  asomar: (lugar: [number, number], abajo: number) => void
+}>()
 const filas = ref<HTMLElement>()
 /** Índice en `pistas` (Inicio, paradas, Fin) de lo seleccionado; la parada resaltada sale de aquí. */
 const pistaActual = ref<number | null>(null)
@@ -163,6 +169,8 @@ function pistaDeParada(index: number) {
 function tocarParadaEnMapa(index: number) {
   const i = pistaDeParada(index)
   if (i >= 0) irAPista(i, false)
+  pausarSeguimiento()
+  abrirHoja(index)
 }
 const pistaDeEvento = (evento: EventoDia) => {
   const parada = paradaDe(evento)
@@ -249,6 +257,27 @@ const textoVivo = computed(() => {
   const s = Math.max(0, Math.round((tick.value - Date.parse(u.registrado_at)) / 1000))
   return s < 60 ? `En vivo · hace ${s} s` : `En vivo · ${agoShort(u.registrado_at, tick.value)}`
 })
+
+// ---------- Cómo llegar: tocar una parada o a la persona en el mapa abre la hoja «Iniciar navegación» ----------
+const hoja = ref<number | 'persona' | null>(null)
+const altoHoja = ref(0)
+const destino = computed<DestinoMapa | null>(() => {
+  const g = gerente.value
+  if (!g || hoja.value === null) return null
+  if (hoja.value === 'persona') return ubicacionViva.value ? destinoPersona(g, ubicacionViva.value, enVivo.value, tick.value) : null
+  return vista.value?.paradas[hoja.value] ? destinoParada(g, vista.value, hoja.value, fecha.value, hoy) : null
+})
+/** Sin mover el zoom: el punto sólo se recorre si la hoja lo tapa. Recién abierta, la hoja avisa su alto al montarse. */
+function abrirHoja(cual: number | 'persona') {
+  const abierta = destino.value !== null
+  hoja.value = cual
+  if (abierta) medirHoja(altoHoja.value)
+}
+function medirHoja(px: number) {
+  altoHoja.value = px
+  if (destino.value) mapa.value?.asomar(destino.value.lugar, px)
+}
+
 onBeforeUnmount(() => {
   sondeo.pause()
   clearTimeout(avisoTimer)
@@ -262,10 +291,14 @@ onMounted(() => {
 watch([id, fecha], () => {
   recorrido.value = null
   pistaActual.value = null
+  hoja.value = null
   dias.value = []
   void cargarRecorrido()
 })
-watch(horas, () => (pistaActual.value = null))
+watch(horas, () => {
+  pistaActual.value = null
+  hoja.value = null
+})
 
 const titulo = computed(() => titleCase(gerente.value?.nombre))
 </script>
@@ -286,7 +319,9 @@ const titulo = computed(() => titleCase(gerente.value?.nombre))
         :solo-paradas="soloParadas"
         :estela="enVivo ? ultima?.estela ?? null : null"
         :pulsa="enVivo && fresca"
+        :persona-seleccionada="hoja === 'persona'"
         @parada="tocarParadaEnMapa"
+        @persona="abrirHoja('persona')"
         @arrastre="pausarSeguimiento"
         @zoom="zoomMapa = $event"
       />
@@ -437,6 +472,8 @@ const titulo = computed(() => titleCase(gerente.value?.nombre))
     <p v-else-if="equipo" class="absolute inset-x-4 top-20 z-[600] rounded-xl bg-white p-4 text-[16px] text-slate-600 shadow">
       Ese gerente no está en tu equipo.
     </p>
+
+    <EquipoGpsComoLlegar v-if="destino" :destino="destino" @cerrar="hoja = null" @altura="medirHoja" />
 
     <EquipoGpsFiltroHoras
       v-if="gerente"

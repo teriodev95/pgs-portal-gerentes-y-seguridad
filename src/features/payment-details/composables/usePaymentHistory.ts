@@ -6,6 +6,7 @@ import type { ILoan } from '@/features/loan/types'
 import { loanAndPaymentService } from '@/features/loan/services/loan.service'
 import { paymentDetailsService } from '../services/payment-details.service'
 import { useNotification } from '@/shared/composables/useNotification'
+import { abrirComoLlegar } from '@/shared/utils'
 
 export function usePaymentHistory() {
   // Services and composables initialization
@@ -71,10 +72,7 @@ export function usePaymentHistory() {
   }
 
   function startNavigation(): void {
-    if (!mapMarker.value) return
-    const { lat, lng } = mapMarker.value
-    const url = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`
-    window.open(url, '_blank', 'noopener,noreferrer')
+    if (mapMarker.value) abrirComoLlegar(mapMarker.value.lat, mapMarker.value.lng)
   }
 
   function showPaymentLocation(payment: IPayment): void {
