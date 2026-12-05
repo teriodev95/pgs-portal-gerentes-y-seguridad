@@ -37,7 +37,8 @@ class ArqueoService {
     return conMontos(data.data)
   }
 
-  async listar(filtro: { anio: number; semana: number; auditor: number }): Promise<Arqueo[]> {
+  /** Sin año ni semana, Elysia devuelve el historial: lo más reciente primero, hasta su tope. */
+  async listar(filtro: { auditor: number; anio?: number; semana?: number }): Promise<Arqueo[]> {
     const { data } = await this.apiClient.get<ApiEnvelope<Arqueo[]>>(this.base, { params: filtro })
     return data.data.map(conMontos)
   }

@@ -2,7 +2,7 @@
 // tiene que dar lo mismo que calculará Elysia al corte.
 
 import { describe, expect, test } from 'bun:test'
-import { aDenominaciones, conceptoDe, evaluar, objetivoDe } from '../utils/arqueo'
+import { aDenominaciones, agruparPorSemana, conceptoDe, evaluar, objetivoDe } from '../utils/arqueo'
 
 describe('evaluación del conteo', () => {
   test('contado igual al esperado es Correcto', () => {
@@ -46,5 +46,27 @@ describe('textos', () => {
   test('a quién se arqueó', () => {
     expect(objetivoDe({ tipo: 'gerente', gerencia: 'GERDC100', agencia: null })).toBe('Gerente GERDC100')
     expect(objetivoDe({ tipo: 'agente', gerencia: 'GERDC100', agencia: 'AGDC102' })).toBe('Agente AGDC102')
+  })
+})
+
+describe('historial por semana', () => {
+  const arqueo = (id: number, anio: number, semana: number) => ({ id, anio, semana })
+
+  test('agrupa por semana Xpress sin cambiar el orden dentro de cada una', () => {
+    const semanas = agruparPorSemana([arqueo(5, 2026, 49), arqueo(4, 2026, 49), arqueo(3, 2026, 48)])
+    expect(semanas).toEqual([
+      { anio: 2026, semana: 49, arqueos: [arqueo(5, 2026, 49), arqueo(4, 2026, 49)] },
+      { anio: 2026, semana: 48, arqueos: [arqueo(3, 2026, 48)] }
+    ])
+  })
+
+  test('la semana más reciente va arriba, también al cambiar de año', () => {
+    const semanas = agruparPorSemana([arqueo(1, 2026, 52), arqueo(2, 2027, 1), arqueo(3, 2026, 52)])
+    expect(semanas.map((s) => `${s.semana}-${s.anio}`)).toEqual(['1-2027', '52-2026'])
+    expect(semanas[1].arqueos.map((a) => a.id)).toEqual([1, 3])
+  })
+
+  test('sin arqueos no hay semanas', () => {
+    expect(agruparPorSemana([])).toEqual([])
   })
 })

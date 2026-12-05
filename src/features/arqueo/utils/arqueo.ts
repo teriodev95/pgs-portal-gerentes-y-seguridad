@@ -47,3 +47,21 @@ export function conceptoDe(partida: PartidaDesglose): string {
 export function objetivoDe(arqueo: Pick<Arqueo, 'tipo' | 'gerencia' | 'agencia'>): string {
   return arqueo.tipo === 'gerente' ? `Gerente ${arqueo.gerencia}` : `Agente ${arqueo.agencia ?? arqueo.gerencia}`
 }
+
+export interface SemanaDeArqueos<T> {
+  anio: number
+  semana: number
+  arqueos: T[]
+}
+
+/** Historial por semana Xpress, la más reciente arriba; dentro de cada semana se respeta el orden de llegada. */
+export function agruparPorSemana<T extends Pick<Arqueo, 'anio' | 'semana'>>(arqueos: T[]): SemanaDeArqueos<T>[] {
+  const semanas = new Map<string, SemanaDeArqueos<T>>()
+  for (const arqueo of arqueos) {
+    const llave = `${arqueo.anio}-${arqueo.semana}`
+    const grupo = semanas.get(llave) ?? { anio: arqueo.anio, semana: arqueo.semana, arqueos: [] }
+    grupo.arqueos.push(arqueo)
+    semanas.set(llave, grupo)
+  }
+  return [...semanas.values()].sort((a, b) => b.anio - a.anio || b.semana - a.semana)
+}

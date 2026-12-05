@@ -145,7 +145,7 @@ const atras = () => {
           class="btn-primary-outline w-full bg-white"
           @click="router.push({ name: ROUTE_NAME.ARQUEO_LISTA })"
         >
-          Ver mis arqueos de la semana
+          Ver mis arqueos
         </button>
       </template>
 
