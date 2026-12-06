@@ -8,7 +8,7 @@ import { formatFechaMx, formatHoraMx } from '@/shared/utils'
 import MainCT from '@/shared/components/ui/MainCT.vue'
 import NavbarCT from '@/shared/components/ui/NavbarCT.vue'
 import LoadSkeleton from '@/shared/components/LoadSkeleton.vue'
-import { TOPE_LISTA_ARQUEOS } from '../arqueo.constants'
+import { SEMANAS_POR_TANDA, TOPE_LISTA_ARQUEOS } from '../arqueo.constants'
 import ArqueoEvaluacion from '../components/ArqueoEvaluacion.vue'
 import { arqueoService, mensajeDe } from '../services/arqueo.service'
 import type { Arqueo } from '../types/arqueo.types'
@@ -21,10 +21,15 @@ const $store = useStore()
 const arqueos = ref<Arqueo[] | null>(null)
 const error = ref<string | null>(null)
 const semanas = computed(() => agruparPorSemana(arqueos.value ?? []))
+// Se pintan las semanas más recientes; el resto ya está cargado y se muestra por tandas.
+const semanasALaVista = ref(SEMANAS_POR_TANDA)
+const semanasVisibles = computed(() => semanas.value.slice(0, semanasALaVista.value))
+const hayAnteriores = computed(() => semanasALaVista.value < semanas.value.length)
 
 async function cargar() {
   error.value = null
   arqueos.value = null
+  semanasALaVista.value = SEMANAS_POR_TANDA
   try {
     arqueos.value = await arqueoService.listar({ auditor: $store.user?.usuarioId ?? 0 })
   } catch (e) {
@@ -63,7 +68,7 @@ onMounted(cargar)
       </section>
 
       <template v-else>
-        <section v-for="s in semanas" :key="`${s.anio}-${s.semana}`" class="space-y-1.5">
+        <section v-for="s in semanasVisibles" :key="`${s.anio}-${s.semana}`" class="space-y-1.5">
           <h2 class="px-1 text-xs font-semibold text-slate-500">Semana {{ s.semana }} · {{ s.anio }}</h2>
           <ul class="divide-y divide-slate-200 rounded-lg border bg-white">
             <li v-for="a in s.arqueos" :key="a.id">
@@ -85,7 +90,15 @@ onMounted(cargar)
             </li>
           </ul>
         </section>
-        <p v-if="arqueos.length >= TOPE_LISTA_ARQUEOS" class="text-center text-xs text-slate-500">
+        <button
+          v-if="hayAnteriores"
+          type="button"
+          class="btn-primary-outline w-full"
+          @click="semanasALaVista += SEMANAS_POR_TANDA"
+        >
+          Ver semanas anteriores
+        </button>
+        <p v-else-if="arqueos.length >= TOPE_LISTA_ARQUEOS" class="text-center text-xs text-slate-500">
           Se muestran los {{ TOPE_LISTA_ARQUEOS }} más recientes
         </p>
       </template>
