@@ -47,32 +47,23 @@ export const elysiaAuthInterceptor = (): InterceptorConfig => ({
       const isElysiaApi = config.baseURL?.startsWith(XPRESS_ENDPOINTS.elysiaApi) ||
                           config.url?.startsWith(XPRESS_ENDPOINTS.elysiaApi)
 
-      console.log('[Elysia Auth Debug] isElysiaApi:', isElysiaApi, 'baseURL:', config.baseURL, 'url:', config.url)
-
       if (isElysiaApi && !(config.headers as AxiosRequestHeaders)['Authorization']) {
         try {
           // Accede al store de manera síncrona
           const store = useStore()
-
-          console.log('[Elysia Auth Debug] Store loaded - user:', store.user?.usuario, 'hasPin:', !!store.authPin)
 
           // Crear token Bearer con usuario:pin en base64
           if (store.user?.usuario && store.authPin) {
             const credentials = `${store.user.usuario}:${store.authPin}`
             const base64Credentials = btoa(credentials)
             ;(config.headers as AxiosRequestHeaders)['Authorization'] = `Bearer ${base64Credentials}`
-
-            console.log('[Elysia Auth] Authorization header added successfully for:', config.url)
-            console.log('[Elysia Auth] Headers:', config.headers)
           } else {
-            console.warn('[Elysia Auth] Missing credentials - usuario:', store.user?.usuario, 'pin:', store.authPin)
+            console.warn('[Elysia Auth] Sin credenciales en la sesión para', config.url)
           }
         } catch (error) {
           // Si no se puede acceder al store, continúa sin el token
           console.error('[Elysia Auth] Error accessing Pinia store:', error)
         }
-      } else if (isElysiaApi) {
-        console.log('[Elysia Auth] Authorization header already exists:', (config.headers as AxiosRequestHeaders)['Authorization'])
       }
       return config
     }

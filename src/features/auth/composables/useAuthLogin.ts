@@ -30,10 +30,7 @@ export function useAuthLogin() {
     try {
       isLoading.value = true
 
-      console.log('Submitting login form:', loginForm.value)
       const { user, token } = await authService.authLogin(loginForm.value)
-
-      console.log('Login response:', user)
 
       // Store user data and authentication state
       $store.user = user
