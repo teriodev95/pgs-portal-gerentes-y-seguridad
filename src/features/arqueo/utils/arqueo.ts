@@ -43,6 +43,13 @@ export function conceptoDe(partida: PartidaDesglose): string {
   )
 }
 
+/** «Ver 63 clientes» bajo la cobranza del agente; el renglón «Sin desglose» no cuenta como cliente. */
+export function verDetalle(partida: PartidaDesglose): string {
+  const clientes = (partida.detalle ?? []).filter((d) => d.cliente).length
+  if (!clientes) return 'Ver detalle'
+  return `Ver ${clientes} ${clientes === 1 ? 'cliente' : 'clientes'}`
+}
+
 /** «Gerente GERDC100» o «Agente AGDC102»: a quién se arqueó, en una línea. */
 export function objetivoDe(arqueo: Pick<Arqueo, 'tipo' | 'gerencia' | 'agencia'>): string {
   return arqueo.tipo === 'gerente' ? `Gerente ${arqueo.gerencia}` : `Agente ${arqueo.agencia ?? arqueo.gerencia}`

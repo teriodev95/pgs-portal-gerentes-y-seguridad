@@ -2,7 +2,7 @@
 // tiene que dar lo mismo que calculará Elysia al corte.
 
 import { describe, expect, test } from 'bun:test'
-import { aDenominaciones, agruparPorSemana, conceptoDe, evaluar, objetivoDe } from '../utils/arqueo'
+import { aDenominaciones, agruparPorSemana, conceptoDe, evaluar, objetivoDe, verDetalle } from '../utils/arqueo'
 
 describe('evaluación del conteo', () => {
   test('contado igual al esperado es Correcto', () => {
@@ -46,6 +46,20 @@ describe('textos', () => {
   test('a quién se arqueó', () => {
     expect(objetivoDe({ tipo: 'gerente', gerencia: 'GERDC100', agencia: null })).toBe('Gerente GERDC100')
     expect(objetivoDe({ tipo: 'agente', gerencia: 'GERDC100', agencia: 'AGDC102' })).toBe('Agente AGDC102')
+  })
+})
+
+describe('clientes cobrados del agente', () => {
+  const cobranza = (detalle: { cliente?: string; concepto?: string; monto: number }[]) => ({ concepto: 'Cobranza de la semana', monto: 0, detalle })
+
+  test('el botón cuenta solo clientes, no el renglón «Sin desglose»', () => {
+    expect(verDetalle(cobranza([{ cliente: 'ANA RUIZ', monto: 100 }, { cliente: 'LUIS PEREZ', monto: 50 }, { concepto: 'Sin desglose', monto: 1 }]))).toBe('Ver 2 clientes')
+    expect(verDetalle(cobranza([{ cliente: 'ANA RUIZ', monto: 100 }]))).toBe('Ver 1 cliente')
+    expect(verDetalle(cobranza([{ concepto: 'Sin desglose', monto: 5 }]))).toBe('Ver detalle')
+  })
+
+  test('el renglón «Sin desglose» se nombra por su concepto', () => {
+    expect(conceptoDe({ concepto: 'Sin desglose', monto: 5 })).toBe('Sin desglose')
   })
 })
 

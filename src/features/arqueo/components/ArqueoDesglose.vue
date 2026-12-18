@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { ChevronRight } from 'lucide-vue-next'
 import { toCurrency } from '@/shared/utils'
 import type { DesgloseArqueo, LadoDesglose, PartidaDesglose } from '../types/arqueo.types'
-import { conceptoDe } from '../utils/arqueo'
+import { conceptoDe, verDetalle } from '../utils/arqueo'
 
 // De dónde sale el esperado: ingresos y egresos del flujo, plegados por sección
 // para que la cifra grande siga siendo lo primero que se lee.
@@ -36,6 +36,10 @@ const lados = computed(() => [
 
 const abierta = ref<string | null>(null)
 const alternar = (clave: string) => (abierta.value = abierta.value === clave ? null : clave)
+
+// Los clientes cobrados del agente pueden ser 60 o más: plegados hasta que se piden.
+const detalleAbierto = ref<string | null>(null)
+const alternarDetalle = (clave: string) => (detalleAbierto.value = detalleAbierto.value === clave ? null : clave)
 </script>
 
 <template>
@@ -71,15 +75,37 @@ const alternar = (clave: string) => (abierta.value = abierta.value === clave ? n
           </button>
 
           <ul v-if="abierta === seccion.clave" class="bg-slate-50 px-4 pb-2">
-            <li
-              v-for="(p, i) in seccion.partidas"
-              :key="i"
-              class="flex items-baseline justify-between gap-3 py-1.5 text-xs"
-            >
-              <span class="min-w-0 truncate text-slate-600">
-                {{ conceptoDe(p) }}<template v-if="p.folio"> · {{ p.folio }}</template>
-              </span>
-              <span class="shrink-0 font-semibold text-slate-900">{{ toCurrency(Number(p.monto)) }}</span>
+            <li v-for="(p, i) in seccion.partidas" :key="i" class="py-1.5 text-xs">
+              <div class="flex items-baseline justify-between gap-3">
+                <span class="min-w-0 truncate text-slate-600">
+                  {{ conceptoDe(p) }}<template v-if="p.folio"> · {{ p.folio }}</template>
+                </span>
+                <span class="shrink-0 font-semibold text-slate-900">{{ toCurrency(Number(p.monto)) }}</span>
+              </div>
+
+              <template v-if="p.detalle?.length">
+                <button
+                  type="button"
+                  class="flex min-h-9 items-center gap-1 font-medium text-blue-700"
+                  :aria-expanded="detalleAbierto === `${seccion.clave}-${i}`"
+                  @click="alternarDetalle(`${seccion.clave}-${i}`)"
+                >
+                  {{ detalleAbierto === `${seccion.clave}-${i}` ? 'Ocultar' : verDetalle(p) }}
+                  <ChevronRight
+                    class="size-3.5 transition-transform"
+                    :class="detalleAbierto === `${seccion.clave}-${i}` ? 'rotate-90' : ''"
+                    :stroke-width="2"
+                  />
+                </button>
+                <ol v-if="detalleAbierto === `${seccion.clave}-${i}`" class="divide-y divide-slate-200 border-l-2 border-slate-200 pl-3">
+                  <li v-for="(c, j) in p.detalle" :key="j" class="flex items-baseline justify-between gap-3 py-1">
+                    <span class="min-w-0 break-words" :class="c.cliente ? 'text-slate-700' : 'italic text-slate-500'">
+                      {{ conceptoDe(c) }}<span v-if="c.folio" class="text-slate-400"> · {{ c.folio }}</span>
+                    </span>
+                    <span class="shrink-0 tabular-nums text-slate-900">{{ toCurrency(Number(c.monto)) }}</span>
+                  </li>
+                </ol>
+              </template>
             </li>
           </ul>
         </li>

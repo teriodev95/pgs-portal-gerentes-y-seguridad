@@ -18,6 +18,8 @@ export interface PartidaDesglose {
   concepto?: string
   rubro?: string
   monto: number
+  /** Solo en «Cobranza de la semana» del agente: cada cliente cobrado y, si no cuadra, «Sin desglose». */
+  detalle?: PartidaDesglose[]
 }
 
 export interface LadoDesglose {
