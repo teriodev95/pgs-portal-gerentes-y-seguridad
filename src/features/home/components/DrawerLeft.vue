@@ -6,6 +6,7 @@ import { initModals } from 'flowbite'
 import { APP_VERSION, ELEMENT_ID } from '@/shared/constants'
 import { useStore } from '@/shared/stores'
 import { commonService } from '@/shared/services/modules'
+import { cargarSemanaVisible } from '@/shared/services/semana-visible'
 import { useNotification } from '@/shared/composables/useNotification'
 
 // Components
@@ -61,11 +62,7 @@ async function preloadData(sucursal: string) {
         if ($store.agencies.length) {
           $store.agencySelected = $store.agencies[0].agencia
 
-          const dateResp = await commonService.getCurrentDate()
-          $store.currentDate = {
-            week: dateResp.data.semana,
-            year: dateResp.data.anio
-          }
+          await cargarSemanaVisible($store)
 
           const cobranzaResp = await commonService.getCobranza({
             agency: $store.agencySelected,

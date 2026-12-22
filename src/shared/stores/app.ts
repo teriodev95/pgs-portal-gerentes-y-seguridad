@@ -38,6 +38,8 @@ export const useStore = defineStore(STORE_NAME, () => {
     week: 0,
     year: 0
   })
+  /** Festivos: la gerencia elegida ya cerró la semana y cobra la siguiente (`currentDate` ya es esa). */
+  const cobranzaAnticipada = ref(false)
   const gerencias = ref<IGerencia[]>([])
   const gerenciaSelected = ref<string>()
   const isAuth = ref(false)
@@ -116,6 +118,7 @@ export const useStore = defineStore(STORE_NAME, () => {
     elysiaToken,
     cobranzas,
     cobranzasInicio,
+    cobranzaAnticipada,
     cobranzaSelected,
     cobranzasWithCrtp,
     currentDate,

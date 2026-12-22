@@ -1,6 +1,7 @@
 // composables/useAssignmentForm.ts
 import { computed, ref } from 'vue';
 import { useStore } from '@/shared/stores';
+import { commonService } from '@/shared/services/modules';
 import { assignmentService } from '../services/assignment.service';
 import type { ICreateAssignment, IUserVerificationPin } from '@/features/assignment/types';
 import { ASSIGNMENT_ERROR_MESSAGES } from '../constants';
@@ -203,17 +204,19 @@ export function useAssignmentForm() {
     resetRecipientValidation();
   };
 
-  const createAssignmentData = (): ICreateAssignment => {
+  // Semana del calendario: con cobranza anticipada, la base pasa a la siguiente solo lo que entrega un agente.
+  const createAssignmentData = async (): Promise<ICreateAssignment> => {
+    const { data: hoy } = await commonService.getCurrentDate();
     const assignmentId = window.crypto.randomUUID();
 
     return {
-      anio: $store.currentDate.year,
+      anio: hoy.anio,
       gerenciaEntrega: senderUser.value?.gerenciasACargo.length ? selectedManagementSender.value : '',
       gerenciaRecibe: recipientUser.value?.gerenciasACargo.length ? selectedManagementRecipient.value : '',
       monto: amount.value,
       quienEntrego: senderUser.value?.usuarioid || 0,
       quienRecibio: recipientUser.value?.usuarioid || 0,
-      semana: $store.currentDate.week,
+      semana: hoy.semana,
       log: undefined,
       id: assignmentId,
       impactaDetalleCierre: shouldShowImpactSelector.value ? impactOnClosure.value ?? undefined : undefined,
@@ -224,7 +227,7 @@ export function useAssignmentForm() {
     try {
       isCreatingAssignment.value = true;
 
-      const assignment = createAssignmentData();
+      const assignment = await createAssignmentData();
       console.log('Asignación a crear:', assignment);
 
       await assignmentService.createAssignment(assignment);

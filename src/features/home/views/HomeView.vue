@@ -3,6 +3,7 @@ import { APP_VERSION } from '@/shared/constants'
 import { onMounted, ref } from 'vue'
 import { useAgencyData } from '@/features/home/composables/useAgencyData'
 import { useCollections } from '@/features/home/composables/useCollections'
+import { useStore } from '@/shared/stores'
 import { useUIState } from '@/features/home/composables/useUIState'
 
 // Components import
@@ -22,6 +23,7 @@ import MainCT from '@/shared/components/ui/MainCT.vue'
 const ENVIRONMENT = import.meta.env.VITE_ENVIRONMENT
 
 // State
+const $store = useStore()
 const isDrawerOpen = ref(false)
 
 // Services, Composables and Stores initialization
@@ -113,6 +115,11 @@ onMounted(() => {
         </div>
         <FilterButton v-model="filterOptions" />
       </div>
+
+      <p v-if="$store.cobranzaAnticipada" class="px-1 pt-2 text-sm text-slate-600">
+        <span class="font-semibold text-slate-900">Semana {{ $store.currentDate.week }}.</span>
+        Tu semana anterior ya está cerrada; lo que cobres hoy cuenta para esta.
+      </p>
     </div>
 
     <!-- Main Content Area -->

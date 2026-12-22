@@ -126,6 +126,8 @@ export function useHomeMenu() {
       title: 'Cierre',
       icon: X,
       route: weeklyCloseRouteName.value,
+      // La semana que cobra por adelantado todavía no se cierra.
+      disabled: $store.cobranzaAnticipada,
       description: 'Generar cierre'
     },
     {
@@ -180,7 +182,8 @@ export function useHomeMenu() {
       title: 'Arqueo',
       icon: Scale,
       route: ROUTE_NAME.ARQUEO,
-      disabled: !puedeArquear($store.user?.tipo),
+      // El arqueo de Elysia usa la semana del calendario: con cobranza anticipada no cuadraría.
+      disabled: !puedeArquear($store.user?.tipo) || $store.cobranzaAnticipada,
       description: 'Contar y firmar'
     },
     {

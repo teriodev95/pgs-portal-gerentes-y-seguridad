@@ -4,6 +4,7 @@ import { RouterView, useRouter } from 'vue-router'
 import { ROUTE_NAME } from '@/router'
 import { useStore } from '@/shared/stores'
 import { commonService } from '@/shared/services/modules'
+import { cargarSemanaVisible } from '@/shared/services/semana-visible'
 import { useNotification } from '@/shared/composables/useNotification'
 
 const $router = useRouter()
@@ -82,11 +83,7 @@ async function loadAgencyData() {
  */
 async function loadCurrentDate() {
   try {
-    const dateResponse = await commonService.getCurrentDate()
-    $store.currentDate = {
-      week: dateResponse.data.semana,
-      year: dateResponse.data.anio
-    }
+    await cargarSemanaVisible($store)
     return true
   } catch (error) {
     showError('Error al cargar la fecha actual')

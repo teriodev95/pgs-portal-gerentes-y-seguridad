@@ -57,13 +57,15 @@ class CommonService {
     return this.faxClient.get<GetGerenciasUsuario>(`/gerencias/por-sucursal?usuario=${user}`)
   }
 
-  async getCurrentDate() {
+  /** Con gerencia, respeta su cobranza anticipada (festivos); sin ella, la semana del calendario. */
+  async getCurrentDate(gerencia?: string) {
     return this.faxClient.get<{
       semana: number
       anio: number
       desde: string
       hasta: string
-    }>('/calendario/actual')
+      anticipada?: boolean
+    }>('/calendario/actual', { params: { gerencia } })
   }
 
   async uploadExpenseImage(tipoGasto: string, usuarioID: number, imageBase64: string) {

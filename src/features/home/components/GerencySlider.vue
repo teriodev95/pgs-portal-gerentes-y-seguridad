@@ -5,6 +5,7 @@ import type { IGerencia } from '@/interfaces'
 import { useRouter } from 'vue-router'
 import { ROUTE_NAME } from '@/router'
 import { commonService } from '@/shared/services/modules'
+import { cargarSemanaVisible } from '@/shared/services/semana-visible'
 import { useNotification } from '@/shared/composables/useNotification'
 
 // Interface - Props - Emits
@@ -70,7 +71,10 @@ async function selectManagement(managementId: string, navigateToDashboard = fals
 
   try {
     // Fetch agencies for the selected management
-    const response = await commonService.getAgenciesCopy(managementId)
+    const [response] = await Promise.all([
+      commonService.getAgenciesCopy(managementId),
+      cargarSemanaVisible($store)
+    ])
     $store.agencies = response.data
 
     // Reset agency data

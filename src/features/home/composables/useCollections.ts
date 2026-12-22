@@ -91,8 +91,14 @@ export function useCollections() {
         commonService.getCobranza(params)
       ])
 
-      $store.cobranzasInicio = v2.cobranza
-      $store.cobranzas = v1.cobranza
+      // Hasta el cierre semanal, quien terminó de pagar en la semana cerrada todavía viene en la siguiente.
+      const terminados = new Set<string | number>(
+        $store.cobranzaAnticipada
+          ? v2.cobranza.filter((c) => c.prestamo.saldo <= 0 && c.semana.cobrado <= 0).map((c) => c.prestamoId)
+          : []
+      )
+      $store.cobranzasInicio = v2.cobranza.filter((c) => !terminados.has(c.prestamoId))
+      $store.cobranzas = v1.cobranza.filter((c) => !terminados.has(c.prestamoId))
       return true
     } catch (error) {
       console.error('Error fetching collection data:', error)
