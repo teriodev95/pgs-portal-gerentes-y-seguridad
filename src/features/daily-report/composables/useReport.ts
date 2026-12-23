@@ -45,7 +45,11 @@ export function useReport() {
     isGenerating.value = true
     resetState()
     // Se guarda para el texto al compartir; sin selección es hoy.
-    reportDay.value = { name: dayName || SPANISH_DAYS[new Date().getDay()], date: date || new Date() }
+    // Si el día elegido aún no llega (jueves adelantado por festivo), también es hoy.
+    const hoy = new Date()
+    reportDay.value = date && date > hoy
+      ? { name: SPANISH_DAYS[hoy.getDay()], date: hoy }
+      : { name: dayName || SPANISH_DAYS[hoy.getDay()], date: date || hoy }
 
     try {
       const blob = await reportService.generateReport(type, currentReportParams.value, dayName)
