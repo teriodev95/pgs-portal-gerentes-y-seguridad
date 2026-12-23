@@ -2,6 +2,7 @@
 import { useRouter } from 'vue-router'
 import { ROUTE_NAME } from '@/router'
 import { useReport, useReportDialog, useWeekDaySelector } from '../composables'
+import { adelantaReporteDeJueves } from '../helpers/reporte-festivo'
 import type { ReportType } from '../types'
 
 // Components
@@ -60,7 +61,10 @@ function handleBack(): void {
       <!-- Callout -->
       <div class="flex gap-3 rounded-xl border border-amber-100 bg-amber-50/60 px-3.5 py-3">
         <span class="text-amber-500 text-base leading-none mt-0.5">!</span>
-        <p class="text-xs leading-relaxed text-amber-700/80">
+        <p v-if="adelantaReporteDeJueves(new Date())" class="text-xs leading-relaxed text-amber-700/80">
+          Por el festivo, hoy se envía el reporte de jueves: selecciona «Ju».
+        </p>
+        <p v-else class="text-xs leading-relaxed text-amber-700/80">
           El miércoles es el primer día de la semana operativa y no genera reporte.
           Los demás días se habilitan conforme transcurren.
         </p>

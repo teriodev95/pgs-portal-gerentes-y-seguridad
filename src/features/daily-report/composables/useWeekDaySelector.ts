@@ -1,5 +1,6 @@
 import { ref, computed } from 'vue'
 import { useStore } from '@/shared/stores'
+import { adelantaReporteDeJueves } from '../helpers/reporte-festivo'
 
 export interface BusinessDay {
   key: string
@@ -99,6 +100,8 @@ export function useWeekDaySelector() {
     const dayDate = getDateForBusinessDay(day, selectedWeek.value, selectedYear.value)
     const today = new Date()
     today.setHours(0, 0, 0, 0)
+
+    if (day.key === 'jueves' && adelantaReporteDeJueves(today)) today.setDate(today.getDate() + 1)
 
     return today >= dayDate
   }
