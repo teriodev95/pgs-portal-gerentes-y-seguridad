@@ -10,6 +10,8 @@ import type { ApprovedRequest } from '../types'
 import AngleRight from '@/shared/components/icons/AngleRight.vue'
 import SearchIcon from '@/shared/components/icons/SearchIcon.vue'
 import BankNotesIcon from '@/shared/components/icons/BankNotesIcon.vue'
+import ValorConIcono from '@/shared/components/ValorConIcono.vue'
+import { nivelDe } from '@/shared/utils/niveles'
 
 interface Props {
   requests: ApprovedRequest[]
@@ -67,7 +69,7 @@ const filtered = computed(() => {
         <span class="flex flex-wrap items-center gap-1.5 text-xs">
           <span class="rounded-full bg-slate-100 px-2 py-0.5 font-medium text-slate-600">{{ item.agencia }}</span>
           <span class="rounded-full bg-slate-100 px-2 py-0.5 font-medium text-slate-600">{{ item.tipo }}</span>
-          <span class="rounded-full bg-slate-100 px-2 py-0.5 font-medium text-slate-600">{{ item.nivel }}</span>
+          <span class="font-medium text-slate-600"><ValorConIcono v-bind="nivelDe(item.nivel)" /></span>
           <span class="text-slate-400">{{ item.plazo }} semanas</span>
         </span>
       </span>

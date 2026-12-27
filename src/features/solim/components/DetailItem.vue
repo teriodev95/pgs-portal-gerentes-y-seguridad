@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import ValorConIcono from '@/shared/components/ValorConIcono.vue'
 
 interface Props {
   label: string
   value: string
+  icono?: string
   labelClass?: string
   valueClass?: string
 }
@@ -69,6 +71,6 @@ const getValueClasses = (value: any): string => {
     </div>
 
     <!-- Display regular string value -->
-    <p v-else :class="`${valueClass} mt-1`">{{ value }}</p>
+    <p v-else :class="`${valueClass} mt-1`"><ValorConIcono :etiqueta="value" :icono="icono" /></p>
   </div>
 </template>

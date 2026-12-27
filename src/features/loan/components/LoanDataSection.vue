@@ -5,6 +5,7 @@ import DataField from '@/shared/components/DataField.vue'
 interface DataItem {
   label: string
   value: string | number
+  icono?: string
   rightAligned?: boolean
   show?: boolean
 }
@@ -25,6 +26,7 @@ defineProps<Props>()
           v-if="item.show !== false"
           :label="item.label"
           :value="item.value"
+          :icono="item.icono"
           :right-aligned="item.rightAligned"
         />
       </template>

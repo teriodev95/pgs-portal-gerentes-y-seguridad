@@ -23,6 +23,7 @@ import AlertMsg from '@/shared/components/AlertMsg.vue'
 import DataField from '@/shared/components/DataField.vue'
 import SectionContainer from '@/shared/components/SectionContainer.vue'
 import ArrowLeftIcon from '@/shared/components/icons/ArrowLeftIcon.vue'
+import { nivelDe } from '@/shared/utils/niveles'
 
 /** Pasos de la captura: de donde sale, cual solicitud y confirmar. */
 type Step = 'origin' | 'pick' | 'form'
@@ -170,7 +171,7 @@ function handleOpenChange(open: boolean) {
           <DataField label="Agencia" :value="saleDrawer.selectedData.value.agencia" />
           <DataField label="Cliente" :value="saleDrawer.selectedData.value.nombreCliente" />
           <DataField label="Tipo" :value="saleDrawer.selectedData.value.tipo" />
-          <DataField label="Nivel" :value="saleDrawer.selectedData.value.nivel" />
+          <DataField label="Nivel" :value="nivelDe(saleDrawer.selectedData.value.nivel).etiqueta" :icono="nivelDe(saleDrawer.selectedData.value.nivel).icono" />
           <DataField label="Plazo" :value="saleDrawer.selectedData.value.plazo" />
           <DataField label="Monto" :value="toCurrency(saleDrawer.selectedData.value.monto)" />
           <DataField label="1er Pago" :value="toCurrency(saleDrawer.selectedData.value.primerPago)" />

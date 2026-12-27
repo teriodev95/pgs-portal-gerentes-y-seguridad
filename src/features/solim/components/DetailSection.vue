@@ -4,6 +4,7 @@ import DetailItem from './DetailItem.vue'
 interface DetailData {
   label: string
   value: string
+  icono?: string
 }
 
 interface Props {
@@ -26,6 +27,7 @@ withDefaults(defineProps<Props>(), {
         :key="`${index}-${item.label}`"
         :label="item.label" 
         :value="item.value" 
+        :icono="item.icono"
       />
     </div>
   </div>

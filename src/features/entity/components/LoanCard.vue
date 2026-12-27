@@ -4,6 +4,7 @@ import { ROUTE_NAME } from '@/router'
 import { useRouter } from 'vue-router'
 import DataField from '@/shared/components/DataField.vue'
 import BtnComponent from '@/shared/components/BtnComponent.vue'
+import { nivelDe } from '@/shared/utils/niveles'
 
 interface Props {
   loan: ILoan
@@ -33,7 +34,7 @@ function goToPrestamo(id: number | string) {
       <DataField label="Apellido materno" :value="loan.apellidoMaterno" />
       <DataField label="Dirección" :value="loan.direccion" />
       <DataField label="Tipo de crédito" :value="loan.tipoDeCredito" />
-      <DataField label="Tipo de cliente" :value="loan.tipoDeCliente" />
+      <DataField label="Tipo de cliente" :value="nivelDe(loan.tipoDeCliente).etiqueta" :icono="nivelDe(loan.tipoDeCliente).icono" />
       <DataField label="Identificador" :value="loan.identificadorCredito" />
     </div>
 

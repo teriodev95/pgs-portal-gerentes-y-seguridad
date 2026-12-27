@@ -11,6 +11,8 @@ import {
 } from '@/components/ui/drawer'
 import SlideUnlock from 'vue-slide-unlock'
 import ClienteHistorialDisclosure from './ClienteHistorialDisclosure.vue'
+import ValorConIcono from '@/shared/components/ValorConIcono.vue'
+import { nivelDe } from '@/shared/utils/niveles'
 
 interface Props {
   isOpen: boolean
@@ -243,12 +245,12 @@ function selectMonto(value: number) {
                       type="button"
                       class="inline-flex min-h-10 items-center rounded-full border px-4 py-2 text-sm font-medium transition"
                       :class="selectedLevel === option
-                        ? 'border-blue-700 bg-blue-700 text-white'
+                        ? 'border-blue-700 bg-blue-50 text-blue-700 ring-1 ring-blue-700'
                         : 'border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50'"
                       :disabled="isLoading"
                       @click="selectLevel(option)"
                     >
-                      {{ option }}
+                      <ValorConIcono v-bind="nivelDe(option)" />
                     </button>
                   </div>
                 </div>
@@ -262,7 +264,7 @@ function selectMonto(value: number) {
                       type="button"
                       class="inline-flex min-h-10 items-center rounded-full border px-4 py-2 text-sm font-medium transition"
                       :class="selectedPlazo === String(option)
-                        ? 'border-blue-700 bg-blue-700 text-white'
+                        ? 'border-blue-700 bg-blue-50 text-blue-700 ring-1 ring-blue-700'
                         : 'border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50'"
                       :disabled="isLoading || !selectedLevel"
                       @click="selectPlazo(option)"
@@ -281,7 +283,7 @@ function selectMonto(value: number) {
                       type="button"
                       class="inline-flex min-h-10 items-center rounded-full border px-4 py-2 text-sm font-medium transition"
                       :class="selectedMonto === String(option.monto)
-                        ? 'border-blue-700 bg-blue-700 text-white'
+                        ? 'border-blue-700 bg-blue-50 text-blue-700 ring-1 ring-blue-700'
                         : 'border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50'"
                       :disabled="isLoading || !selectedPlazo"
                       @click="selectMonto(option.monto)"

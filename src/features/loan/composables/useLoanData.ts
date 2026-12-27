@@ -7,6 +7,7 @@ import { toCurrency } from '@/shared/utils'
 import { LOAN_FIELD_LABELS, LOAN_HOUSE_NUMBER_FORMAT } from '../constants'
 import type { ILoan } from '../types'
 import type { Liquidacion } from '@/features/settlements/types'
+import { nivelDe } from '@/shared/utils/niveles'
 
 export function useLoanData() {
   const $route = useRoute()
@@ -63,7 +64,7 @@ export function useLoanData() {
         show: !!(loanData.value.noExterior || loanData.value.noInterior)
       },
       { label: LOAN_FIELD_LABELS.PHONE, value: loanData.value.telefonoCliente },
-      { label: LOAN_FIELD_LABELS.LEVEL, value: loanData.value.tipoDeCliente },
+      { label: LOAN_FIELD_LABELS.LEVEL, value: nivelDe(loanData.value.tipoDeCliente).etiqueta, icono: nivelDe(loanData.value.tipoDeCliente).icono },
       { label: LOAN_FIELD_LABELS.GRANTED, value: toCurrency(loanData.value.montoOtorgado) }
     ]
   })

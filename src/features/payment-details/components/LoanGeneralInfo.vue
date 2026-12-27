@@ -4,6 +4,7 @@ import { toCurrency } from '@/shared/utils';
 import type { ILoan } from '@/features/loan/types'
 import CardContainer from '@/shared/components/CardContainer.vue';
 import DataField from '@/shared/components/DataField.vue';
+import { nivelDe } from '@/shared/utils/niveles'
 
 // Interface & Props
 interface Props {
@@ -63,7 +64,7 @@ const progreso = computed(() => {
     </div>
     <DataField label="Dirección" :value="loanData.direccion" />
     <DataField label="Teléfono" :value="loanData.telefonoCliente" />
-    <DataField label="Nivel" :value="loanData.tipoDeCliente" />
+    <DataField label="Nivel" :value="nivelDe(loanData.tipoDeCliente).etiqueta" :icono="nivelDe(loanData.tipoDeCliente).icono" />
     <DataField label="Otorgado" :value="toCurrency(loanData.montoOtorgado)" />
     <DataField label="Tarifa" :value="toCurrency(loanData.tarifa)" />
 

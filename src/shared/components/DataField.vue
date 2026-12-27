@@ -1,10 +1,12 @@
 <script lang="ts" setup>
 import { computed } from 'vue'
 import InfoIcon from './icons/InfoIcon.vue'
+import ValorConIcono from './ValorConIcono.vue'
 
 interface Props {
   label: string
   value: string | number
+  icono?: string
   valueClass?: string
   variant?: 'default' | 'yellow' | 'green' | 'highlight'
   size?: 'sm' | 'md'
@@ -68,7 +70,7 @@ const getContainerClass = computed(() => {
       </p>
     </div>
     <p :class="getValueClass">
-      {{ props.value }}
+      <ValorConIcono :etiqueta="props.value" :icono="props.icono" />
     </p>
   </div>
 </template>

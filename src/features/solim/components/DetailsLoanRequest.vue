@@ -20,6 +20,7 @@ import type {
 import { getFiltradoHeading, isNarrativeEmpty, NEUTRAL_CLOSE } from '../constants/filtradoCopy'
 import { APPROVAL_LABELS, getPendingReviews, isDecided } from '../constants/approvals'
 import { FIRMA_EN_CORRECCION, isEnCorreccion, pendienteDeCorregir } from '../constants/solicitudCopy'
+import { nivelDe } from '@/shared/utils/niveles'
 
 interface Props {
   request: Solicitud
@@ -174,11 +175,13 @@ const guarantorFinance = computed(() => [
   { label: 'Egresos mensuales', value: formatMoney(props.request.aval_egresos_mensuales) }
 ])
 
+const nivel = computed(() => nivelDe(planSnapshot.value?.nivel || props.request.nivel_cliente))
+
 const creditInfo = computed(() => [
   { label: 'Monto solicitado', value: formatMoney(props.request.monto_solicitado) },
   { label: 'Plazo', value: props.request.plazo_semanas ? `${props.request.plazo_semanas} semanas` : 'Sin capturar' },
   { label: 'Tipo de crédito', value: props.request.tipo_credito || 'Sin definir' },
-  { label: 'Nivel', value: planSnapshot.value?.nivel || props.request.nivel_cliente || 'Sin definir' },
+  { label: 'Nivel', value: nivel.value.etiqueta || 'Sin definir', icono: nivel.value.icono },
   { label: 'Tabla de cargos', value: String(planSnapshot.value?.id ?? props.request.tabla_cargos_id ?? '-') },
   { label: 'Tarifa semanal', value: formatMoney(planSnapshot.value?.tarifa_semanal ?? props.request.tarifa_semanal) },
   { label: 'Primer pago', value: formatMoney(planSnapshot.value?.primer_pago ?? props.request.primer_pago) },

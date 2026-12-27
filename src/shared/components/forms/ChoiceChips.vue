@@ -5,9 +5,12 @@
  * `detail` explica la consecuencia de la opcion (p. ej. si paga comision) y
  * `tone` la colorea para que se lea sin pensar.
  */
+import ValorConIcono from '../ValorConIcono.vue'
+
 export interface ChoiceOption<V extends string | number> {
   value: V
   label: string
+  icono?: string
   detail?: string
   tone?: 'positive' | 'negative' | 'warning'
   disabled?: boolean
@@ -69,7 +72,7 @@ const isSelected = (option: ChoiceOption<T>) => option.value === props.modelValu
       @click="emit('update:modelValue', option.value)"
     >
       <span class="block tabular-nums" :class="[size === 'sm' ? 'text-sm' : 'text-sm font-medium', isSelected(option) && 'font-semibold']">
-        {{ option.label }}
+        <ValorConIcono :etiqueta="option.label" :icono="option.icono" />
       </span>
       <span
         v-if="option.detail"

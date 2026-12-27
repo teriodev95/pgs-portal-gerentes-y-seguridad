@@ -13,6 +13,8 @@ import LockIcon from '@/shared/components/icons/LockIcon.vue'
 
 // Composables
 import { useSaleForm } from '@/features/sale/composables/useSaleForm'
+import ValorConIcono from '@/shared/components/ValorConIcono.vue'
+import { nivelDe } from '@/shared/utils/niveles'
 
 interface Props {
   isSaving: boolean
@@ -86,7 +88,10 @@ const securityOptions = computed<ChoiceOption<string>[]>(() =>
 )
 
 const levelOptions = computed<ChoiceOption<string>[]>(() =>
-  availableLevels.value.map((nivel) => ({ value: nivel, label: nivel }))
+  availableLevels.value.map((nivel) => {
+    const { etiqueta, icono } = nivelDe(nivel)
+    return { value: nivel, label: etiqueta, icono }
+  })
 )
 
 const termOptions = computed<ChoiceOption<string>[]>(() =>
@@ -137,7 +142,7 @@ defineExpose({ clearForm })
       <dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
         <div><dt class="text-slate-500">Agencia</dt><dd class="font-medium text-slate-900">{{ saleForm.agencia }}</dd></div>
         <div><dt class="text-slate-500">Tipo</dt><dd class="font-medium text-slate-900">{{ saleForm.tipo }}</dd></div>
-        <div><dt class="text-slate-500">Nivel</dt><dd class="font-medium text-slate-900">{{ saleForm.nivel }}</dd></div>
+        <div><dt class="text-slate-500">Nivel</dt><dd class="font-medium text-slate-900"><ValorConIcono v-bind="nivelDe(saleForm.nivel)" /></dd></div>
         <div><dt class="text-slate-500">Plazo</dt><dd class="font-medium text-slate-900">{{ saleForm.plazo }} semanas</dd></div>
         <div><dt class="text-slate-500">Monto</dt><dd class="font-bold tabular-nums text-slate-900">{{ toCurrency(Number(saleForm.monto)) }}</dd></div>
         <div><dt class="text-slate-500">1er pago</dt><dd class="font-bold tabular-nums text-slate-900">{{ toCurrency(Number(saleForm.primerPago)) }}</dd></div>
