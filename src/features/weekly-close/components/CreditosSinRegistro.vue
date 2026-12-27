@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { ROUTE_NAME } from '@/router'
 import { toCurrency } from '@/shared/utils'
 import type { CreditoSinRegistro } from '../types'
 
@@ -28,14 +29,14 @@ const registrar = () => {
 </script>
 
 <template>
-  <section class="rounded-lg border border-amber-300 bg-white" aria-labelledby="sin-registro-titulo">
-    <header class="space-y-1 border-b border-amber-200 bg-amber-50 p-4">
+  <section class="rounded-lg border bg-white" aria-labelledby="sin-registro-titulo">
+    <header class="space-y-1 border-b border-slate-200 p-4">
       <h2 id="sin-registro-titulo" class="text-base font-bold leading-5 text-slate-900">
         No puedes firmar todavía: {{ cuantos }} sin registro en la semana {{ semana }}
       </h2>
       <p class="text-sm text-slate-700">
-        No tienen pago ni no pago capturado. Si alguno sí pagó, captura su pago en Pagos. A los que
-        no pagaron, regístralos aquí como no pago.
+        No tienen pago ni no pago capturado. Si alguno sí pagó, captura primero su pago. A los demás,
+        regístralos como no pago.
       </p>
     </header>
 
@@ -79,6 +80,9 @@ const registrar = () => {
       </template>
 
       <template v-else>
+        <RouterLink :to="{ name: ROUTE_NAME.LOAN_PAYMENT }" class="btn-primary-outline block w-full">
+          Capturar un pago
+        </RouterLink>
         <button type="button" class="btn-primary w-full" @click="confirmando = true">
           Registrar {{ cuantos }} como no pago ($0)
         </button>

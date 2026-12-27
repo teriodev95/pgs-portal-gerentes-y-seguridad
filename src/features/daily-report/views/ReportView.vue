@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
+import { Info } from 'lucide-vue-next'
 import { ROUTE_NAME } from '@/router'
 import { useReport, useReportDialog, useWeekDaySelector } from '../composables'
 import { adelantaReporteDeJueves } from '../helpers/reporte-festivo'
@@ -14,7 +15,7 @@ import WeekDaySelector from '../components/WeekDaySelector.vue'
 
 // Composables
 const router = useRouter()
-const { generateReport, shareReport, cleanup, isLoading, imageUrl, isSharing } = useReport()
+const { generateReport, shareReport, cleanup, isLoading, imageUrl, error, isSharing } = useReport()
 const { isOpen, reportType, openDialog, closeDialog } = useReportDialog()
 const { selectedDaySpanish, selectedDayKey, selectedDate } = useWeekDaySelector()
 
@@ -59,14 +60,14 @@ function handleBack(): void {
       <WeekDaySelector />
 
       <!-- Callout -->
-      <div class="flex gap-3 rounded-xl border border-amber-100 bg-amber-50/60 px-3.5 py-3">
-        <span class="text-amber-500 text-base leading-none mt-0.5">!</span>
-        <p v-if="adelantaReporteDeJueves(new Date())" class="text-xs leading-relaxed text-amber-700/80">
+      <div class="flex gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-3">
+        <Info :size="16" class="mt-0.5 shrink-0 text-blue-600" />
+        <p v-if="adelantaReporteDeJueves(new Date())" class="text-xs leading-relaxed text-slate-600">
           Por el festivo, hoy se envía el reporte de jueves: selecciona «Ju».
         </p>
-        <p v-else class="text-xs leading-relaxed text-amber-700/80">
-          El miércoles es el primer día de la semana operativa y no genera reporte.
-          Los demás días se habilitan conforme transcurren.
+        <p v-else class="text-xs leading-relaxed text-slate-600">
+          Miércoles y domingo no llevan reporte: lo del sábado y domingo va en el del lunes.
+          Los demás días se habilitan cuando llegan.
         </p>
       </div>
 
@@ -87,9 +88,11 @@ function handleBack(): void {
       :report-type="reportType"
       :is-loading="isLoading"
       :image-url="imageUrl"
+      :error="error"
       :is-sharing="isSharing"
       @dialog:close="handleDialogClose"
       @report:share="handleShareReport"
+      @report:retry="handleGenerateReport(reportType)"
     />
   </MainCT>
 </template>

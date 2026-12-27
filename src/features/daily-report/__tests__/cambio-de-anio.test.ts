@@ -72,11 +72,11 @@ afterAll(() => setSystemTime())
 describe('Reporte Diario en el cambio de año', () => {
   test.each([
     ['2026-12-24', 'Ju'],
-    ['2026-12-29', 'Ju Vi Sa Do Lu Ma'],
+    ['2026-12-29', 'Ju Vi Sa Lu Ma'],
     ['2026-12-30', 'Ju'], // festivo: el miércoles 30 se envía el de jueves
     ['2026-12-31', 'Ju'],
     ['2027-01-01', 'Ju Vi'],
-    ['2027-01-05', 'Ju Vi Sa Do Lu Ma'],
+    ['2027-01-05', 'Ju Vi Sa Lu Ma'],
     ['2027-01-06', ''],
     ['2027-01-07', 'Ju']
   ])('%s habilita «%s»', (hoy, dias) => {
@@ -98,7 +98,7 @@ describe('Reporte Diario en el cambio de año', () => {
     expect(useWeekDaySelector().canGoNext.value).toBe(false)
     await selector.prevWeek()
     expect(visible()).toBe('S52-2026')
-    expect(habilitados()).toBe('Ju Vi Sa Do Lu Ma')
+    expect(habilitados()).toBe('Ju Vi Sa Lu Ma')
     await useWeekDaySelector().nextWeek()
     expect(visible()).toBe('S1-2027')
     await useWeekDaySelector().nextWeek()

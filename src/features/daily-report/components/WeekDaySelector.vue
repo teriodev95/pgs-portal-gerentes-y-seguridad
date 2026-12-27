@@ -36,7 +36,11 @@ function handleSelectDay(day: BusinessDay): void {
         <button
           @click="prevWeek"
           :disabled="!canGoPrev"
-          class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-500 transition-all duration-150 active:scale-95 hover:border-slate-300 hover:bg-slate-50"
+          aria-label="Semana anterior"
+          class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border transition-all duration-150 active:scale-95"
+          :class="canGoPrev
+            ? 'border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:bg-slate-50'
+            : 'border-slate-100 bg-slate-50 text-slate-200 cursor-not-allowed'"
         >
           <ChevronLeft :size="18" :stroke-width="2.5" />
         </button>
@@ -50,6 +54,7 @@ function handleSelectDay(day: BusinessDay): void {
         <button
           @click="nextWeek"
           :disabled="!canGoNext"
+          aria-label="Semana siguiente"
           class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border transition-all duration-150 active:scale-95"
           :class="canGoNext
             ? 'border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:bg-slate-50'
@@ -71,13 +76,14 @@ function handleSelectDay(day: BusinessDay): void {
           :key="day.key"
           @click="handleSelectDay(day)"
           :disabled="!isDaySelectable(day)"
+          :aria-pressed="selectedDayKey === day.key"
           class="relative flex h-12 items-center justify-center rounded-2xl text-[13px] font-semibold transition-all duration-200"
           :class="[
             selectedDayKey === day.key
-              ? 'bg-slate-900 text-white shadow-lg shadow-slate-900/20'
+              ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20'
               : isDaySelectable(day)
                 ? 'border border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 active:scale-95'
-                : 'bg-slate-50 text-slate-200 cursor-not-allowed'
+                : 'bg-slate-50 text-slate-300 cursor-not-allowed'
           ]"
         >
           {{ day.shortLabel }}

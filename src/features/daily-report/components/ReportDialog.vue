@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ReportType } from '../types'
-import { Share2, X, Loader } from 'lucide-vue-next'
+import { Share2, X, Loader, RotateCw } from 'lucide-vue-next'
 import {
   Dialog,
   DialogContent,
@@ -14,12 +14,14 @@ defineProps<{
   reportType: ReportType
   isLoading: boolean
   imageUrl: string
+  error?: string
   isSharing?: boolean
 }>()
 
 const emit = defineEmits<{
   'dialog:close': []
   'report:share': []
+  'report:retry': []
 }>()
 
 function handleClose(): void {
@@ -67,6 +69,37 @@ const reportLabel = (type: ReportType) => type === 'gerencia' ? 'Gerencia' : 'Ag
         </div>
       </template>
 
+      <!-- ========== ERROR STATE ========== -->
+      <template v-else-if="error">
+        <div class="flex flex-col items-center px-8 py-10">
+          <DialogHeader class="text-center space-y-2 p-0">
+            <DialogTitle class="text-base font-semibold text-red-600">
+              No se pudo generar el reporte
+            </DialogTitle>
+            <DialogDescription class="text-sm text-slate-500 leading-relaxed">
+              Revisa tu conexión e intenta de nuevo. Si sigue fallando, avisa a Sistemas.
+            </DialogDescription>
+          </DialogHeader>
+          <div class="mt-6 flex w-full gap-2.5">
+            <button
+              type="button"
+              @click="handleClose"
+              class="flex h-11 flex-1 items-center justify-center rounded-xl border border-slate-200 bg-white text-[13px] font-semibold text-slate-600 transition-all duration-150 hover:bg-slate-50 active:scale-[0.97]"
+            >
+              Cerrar
+            </button>
+            <button
+              type="button"
+              @click="emit('report:retry')"
+              class="flex h-11 flex-[2] items-center justify-center gap-1.5 rounded-xl bg-blue-600 text-[13px] font-semibold text-white transition-all duration-150 hover:bg-blue-700 active:scale-[0.97]"
+            >
+              <RotateCw :size="15" :stroke-width="2.5" />
+              Intentar de nuevo
+            </button>
+          </div>
+        </div>
+      </template>
+
       <!-- ========== RESULT STATE ========== -->
       <template v-else-if="imageUrl">
         <!-- Header -->
@@ -98,7 +131,7 @@ const reportLabel = (type: ReportType) => type === 'gerencia' ? 'Gerencia' : 'Ag
             <button
               :disabled="isSharing"
               @click="handleClose"
-              class="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white text-[13px] font-semibold text-slate-500 transition-all duration-150 hover:bg-slate-50 active:scale-[0.97]"
+              class="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white text-[13px] font-semibold text-slate-600 transition-all duration-150 hover:bg-slate-50 active:scale-[0.97]"
             >
               <X :size="15" :stroke-width="2.5" />
               Cerrar
@@ -106,7 +139,7 @@ const reportLabel = (type: ReportType) => type === 'gerencia' ? 'Gerencia' : 'Ag
             <button
               :disabled="isSharing"
               @click="handleShare"
-              class="flex h-11 flex-[2] items-center justify-center gap-1.5 rounded-xl bg-slate-900 text-[13px] font-semibold text-white transition-all duration-150 hover:bg-slate-800 active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed"
+              class="flex h-11 flex-[2] items-center justify-center gap-1.5 rounded-xl bg-blue-600 text-[13px] font-semibold text-white transition-all duration-150 hover:bg-blue-700 active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Share2 v-if="!isSharing" :size="15" :stroke-width="2.5" />
               <div v-else class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />

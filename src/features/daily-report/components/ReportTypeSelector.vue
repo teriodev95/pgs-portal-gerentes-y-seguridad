@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { Component } from 'vue'
 import type { ReportType } from '../types'
 import { FileBarChart, Building2 } from 'lucide-vue-next'
 
@@ -15,6 +16,11 @@ function handleGenerateReport(type: ReportType): void {
   emit('report:generate', type)
 }
 
+const REPORTES: { tipo: ReportType; titulo: string; icono: Component }[] = [
+  { tipo: 'gerencia', titulo: 'Gerencia', icono: FileBarChart },
+  { tipo: 'agencia', titulo: 'Agencia', icono: Building2 },
+]
+
 const isDisabled = () => props.isGenerating || !props.isDaySelected
 </script>
 
@@ -26,8 +32,11 @@ const isDisabled = () => props.isGenerating || !props.isDaySelected
 
     <div class="grid grid-cols-2 gap-2.5">
       <button
+        v-for="{ tipo, titulo, icono } in REPORTES"
+        :key="tipo"
+        type="button"
         :disabled="isDisabled()"
-        @click="handleGenerateReport('gerencia')"
+        @click="handleGenerateReport(tipo)"
         class="group flex flex-col items-center gap-2.5 rounded-2xl border p-5 transition-all duration-200 active:scale-[0.97]"
         :class="isDisabled()
           ? 'border-slate-100 bg-slate-50 cursor-not-allowed'
@@ -39,37 +48,13 @@ const isDisabled = () => props.isGenerating || !props.isDaySelected
             ? 'bg-slate-100 text-slate-300'
             : 'bg-blue-50 text-blue-600 group-hover:bg-blue-100'"
         >
-          <FileBarChart :size="22" :stroke-width="1.75" />
+          <component :is="icono" :size="22" :stroke-width="1.75" />
         </div>
         <span
           class="text-sm font-semibold transition-colors duration-200"
           :class="isDisabled() ? 'text-slate-300' : 'text-slate-700'"
         >
-          Gerencia
-        </span>
-      </button>
-
-      <button
-        :disabled="isDisabled()"
-        @click="handleGenerateReport('agencia')"
-        class="group flex flex-col items-center gap-2.5 rounded-2xl border p-5 transition-all duration-200 active:scale-[0.97]"
-        :class="isDisabled()
-          ? 'border-slate-100 bg-slate-50 cursor-not-allowed'
-          : 'border-slate-200 bg-white hover:border-violet-200 hover:bg-violet-50/50 hover:shadow-sm'"
-      >
-        <div
-          class="flex h-11 w-11 items-center justify-center rounded-xl transition-colors duration-200"
-          :class="isDisabled()
-            ? 'bg-slate-100 text-slate-300'
-            : 'bg-violet-50 text-violet-600 group-hover:bg-violet-100'"
-        >
-          <Building2 :size="22" :stroke-width="1.75" />
-        </div>
-        <span
-          class="text-sm font-semibold transition-colors duration-200"
-          :class="isDisabled() ? 'text-slate-300' : 'text-slate-700'"
-        >
-          Agencia
+          {{ titulo }}
         </span>
       </button>
     </div>

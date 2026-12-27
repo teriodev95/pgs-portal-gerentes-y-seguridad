@@ -28,6 +28,9 @@ const BUSINESS_DAYS: BusinessDay[] = [
   { key: 'martes', label: 'Martes', shortLabel: 'Ma' }
 ]
 
+/** Sin reporte propio: el miércoles abre la semana y lo del sábado y domingo va en el del lunes. */
+const SIN_REPORTE = ['miercoles', 'domingo']
+
 // Compartido entre la pantalla y el selector
 const selectedDayKey = ref<string | null>(null)
 
@@ -49,11 +52,11 @@ export function useWeekDaySelector() {
 
   /**
    * Verifica si un día es seleccionable.
-   * - Miércoles nunca se envía (siempre deshabilitado)
+   * - Miércoles y domingo no tienen reporte (siempre deshabilitados)
    * - Los demás días se habilitan cuando el día ya llegó (hoy o antes)
    */
   function isDaySelectable(day: BusinessDay): boolean {
-    if (day.key === 'miercoles' || !$store.currentDate.desde) return false
+    if (SIN_REPORTE.includes(day.key) || !$store.currentDate.desde) return false
 
     const today = new Date()
     if (day.key === 'jueves' && adelantaReporteDeJueves(today)) today.setDate(today.getDate() + 1)
