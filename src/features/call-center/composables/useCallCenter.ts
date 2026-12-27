@@ -50,7 +50,7 @@ export const useCallCenter = () => {
 
   // Configuración
   const availableWeeks = Array.from({ length: 52 }, (_, i) => i + 1)
-  const availableYears = generateYearsArray(new Date().getFullYear(), 10)
+  const availableYears = generateYearsArray(store.currentDate.year || new Date().getFullYear(), 10)
 
   // ===================================
   // Estado de UI 

@@ -5,6 +5,7 @@ import type { IAgencyBasicInfo, IGerencia } from '@/interfaces'
 import type { IAgencyDashboard } from '@/shared/types'
 import type { ICobranza, ICobranzaV2 } from '@/interfaces'
 import type { IUser } from '@/features/auth/types'
+import type { ISemana } from '@/shared/services/semana-calendario'
 
 interface DataStore {
   user?: IUser
@@ -34,10 +35,7 @@ export const useStore = defineStore(STORE_NAME, () => {
   })
 
   const cobranzaSelected = ref<ICobranza>()
-  const currentDate = ref<{ year: number; week: number }>({
-    week: 0,
-    year: 0
-  })
+  const currentDate = ref<ISemana>({ week: 0, year: 0, desde: '', hasta: '' })
   /** Festivos: la gerencia elegida ya cerró la semana y cobra la siguiente (`currentDate` ya es esa). */
   const cobranzaAnticipada = ref(false)
   const gerencias = ref<IGerencia[]>([])

@@ -1,4 +1,5 @@
 import { commonService } from '@/shared/services/modules'
+import { aSemana } from '@/shared/services/semana-calendario'
 import type { useStore } from '@/shared/stores'
 
 /**
@@ -7,6 +8,6 @@ import type { useStore } from '@/shared/stores'
  */
 export async function cargarSemanaVisible($store: ReturnType<typeof useStore>): Promise<void> {
   const { data } = await commonService.getCurrentDate($store.gerenciaSelected)
-  $store.currentDate = { week: data.semana, year: data.anio }
+  $store.currentDate = aSemana(data)
   $store.cobranzaAnticipada = data.anticipada === true
 }

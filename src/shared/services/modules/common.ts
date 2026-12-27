@@ -68,6 +68,14 @@ class CommonService {
     }>('/calendario/actual', { params: { gerencia } })
   }
 
+  /** Semana de la tabla `calendario` que contiene la fecha (`YYYY-MM-DD`). */
+  async getSemanaDeFecha(fecha: string) {
+    return this.faxClient.get<{ semana: number; anio: number; desde: string; hasta: string }>(
+      '/calendario/actual',
+      { params: { fecha } }
+    )
+  }
+
   async uploadExpenseImage(tipoGasto: string, usuarioID: number, imageBase64: string) {
     return this.expenseImageClient.post('', {
       tipoGasto,

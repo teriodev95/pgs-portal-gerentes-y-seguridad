@@ -6,6 +6,7 @@ const {
   days,
   selectedWeek,
   selectedDayKey,
+  canGoPrev,
   canGoNext,
   isDaySelectable,
   nextWeek,
@@ -34,6 +35,7 @@ function handleSelectDay(day: BusinessDay): void {
       <div class="flex items-center gap-2">
         <button
           @click="prevWeek"
+          :disabled="!canGoPrev"
           class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-500 transition-all duration-150 active:scale-95 hover:border-slate-300 hover:bg-slate-50"
         >
           <ChevronLeft :size="18" :stroke-width="2.5" />

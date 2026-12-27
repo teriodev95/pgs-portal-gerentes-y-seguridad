@@ -13,6 +13,13 @@ import type {
 } from '../types'
 import { useStore } from '@/shared/stores'
 import { commonService } from '@/shared/services/modules'
+import { MSG_SEMANA_NO_DISPONIBLE } from '@/shared/services/semana-validacion'
+import {
+  aSemana,
+  getSemanaAnterior,
+  getSemanaSiguiente,
+  type ISemana
+} from '@/shared/services/semana-calendario'
 import type { IAgencyBasicInfo } from '@/interfaces'
 import { APPROVAL_LABELS, getPendingReviews, suplenciaFor, suplenciaNote } from '../constants/approvals'
 import { FIRMA_EN_CORRECCION } from '../constants/solicitudCopy'
@@ -54,7 +61,13 @@ export function useSolimData() {
   const gerenciaOverride = ref<string>()
   const gerencia = computed(() => gerenciaOverride.value ?? $store.gerenciaSelected)
   const suplencias = ref<Suplencia[]>([])
-  const selectedWeek = ref<number>($store.currentDate.week)
+  const semana = ref<ISemana>({ ...$store.currentDate })
+  const selectedWeek = computed(() => semana.value.week)
+  const canGoPrevWeek = computed(() => !!semana.value.desde)
+  /** Hasta la siguiente a la actual: ahí cuentan las solicitudes capturadas de sábado a martes. */
+  const canGoNextWeek = computed(
+    () => !!semana.value.hasta && semana.value.hasta <= $store.currentDate.hasta
+  )
   const isLoadingLoanRequests = ref(false)
   const isLoadingSelectedLoanRequest = ref(false)
   const isProcessingAction = ref(false)
@@ -117,9 +130,9 @@ export function useSolimData() {
     try {
       isLoadingLoanRequests.value = true
       const response = await solimService.getLoanApplications({
-        year: $store.currentDate.year,
+        year: semana.value.year,
         managment: gerencia.value,
-        week: selectedWeek.value,
+        week: semana.value.week,
         agency: selectedAgency.value !== 'all' ? selectedAgency.value : undefined
       })
       
@@ -318,8 +331,8 @@ export function useSolimData() {
   async function prepareWithoutGerencia(): Promise<void> {
     if (!$store.currentDate.week) {
       const { data } = await commonService.getCurrentDate()
-      $store.currentDate = { week: data.semana, year: data.anio }
-      selectedWeek.value = data.semana
+      $store.currentDate = aSemana(data)
+      semana.value = aSemana(data)
     }
     gerenciaOverride.value = suplencias.value[0]?.gerencias[0]
   }
@@ -350,10 +363,23 @@ export function useSolimData() {
     await fetchLoanRequests()
   }
 
-  async function setSelectedWeek(week: number): Promise<void> {
-    selectedWeek.value = week
+  async function goToWeek(getSemana: (semana: ISemana) => Promise<ISemana>): Promise<void> {
+    try {
+      semana.value = await getSemana(semana.value)
+    } catch {
+      showError(MSG_SEMANA_NO_DISPONIBLE)
+      return
+    }
     clearSelectedLoanRequest()
     await fetchLoanRequests()
+  }
+
+  async function goToPrevWeek(): Promise<void> {
+    if (canGoPrevWeek.value) await goToWeek(getSemanaAnterior)
+  }
+
+  async function goToNextWeek(): Promise<void> {
+    if (canGoNextWeek.value) await goToWeek(getSemanaSiguiente)
   }
 
   return {
@@ -362,6 +388,8 @@ export function useSolimData() {
     tablaCargosOptions,
     selectedAgency,
     selectedWeek,
+    canGoPrevWeek,
+    canGoNextWeek,
     gerencia,
     suplencias,
     isLoadingLoanRequests,
@@ -377,7 +405,8 @@ export function useSolimData() {
     fetchLoanRequests,
     fetchTablaCargosOptions,
     setSelectedAgency,
-    setSelectedWeek,
+    goToPrevWeek,
+    goToNextWeek,
     setGerencia,
     saveApproval,
     saveGarantiasCheck,

@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { ROUTE_NAME } from '@/router'
-import { toCurrency, getPreviousWeek } from '@/shared/utils'
+import { toCurrency } from '@/shared/utils'
 import { useWeeklyClose } from '@/features/weekly-close/composables/useWeeklyClose'
 import { useRouter } from 'vue-router'
 import type { ModalConfigKey } from '@/features/weekly-close/types'
@@ -36,7 +35,6 @@ const {
   // Estado
   weeklyClose,
   agency,
-  currentDate,
   isClosingLocked,
 
   // Cálculos
@@ -46,13 +44,6 @@ const {
 } = useWeeklyClose()
 
 const emit = defineEmits<Emits>()
-
-/**
- * ------------------------------------------
- *	Computed
- * ------------------------------------------
- */
-const previousWeek = computed(() => getPreviousWeek(currentDate.value.week, currentDate.value.year))
 
 /**
  * ------------------------------------------
@@ -241,8 +232,7 @@ const handleShowWeekDetails = () => {
           <InfoIcon class="size-6 shrink-0 text-blue-500" />
           <TextCT as="span" variant="tertiary">
             {{ agency?.agencia }}, estás realizando el pago de comisiones correspondientes a la
-            <TextCT as="span" variant="paragraph-bold">semana {{ previousWeek }}</TextCT>
-            (semana anterior). Para más detalles, haz clic en el siguiente botón
+            <TextCT as="span" variant="paragraph-bold">semana anterior</TextCT>. Para más detalles, haz clic en el siguiente botón
           </TextCT>
         </div>
   
@@ -250,7 +240,7 @@ const handleShowWeekDetails = () => {
           @click="handleShowWeekDetails" 
           variant="primary" outline full-width
         >
-          <span>Ver Detalles de Semana {{ previousWeek }}</span>
+          <span>Ver Detalles de Semana Anterior</span>
           <template #icon-right>
             <ArrowRight class="h-4 w-4" />
           </template>

@@ -31,6 +31,8 @@ const {
   tablaCargosOptions,
   selectedAgency,
   selectedWeek,
+  canGoPrevWeek,
+  canGoNextWeek,
   gerencia,
   suplencias,
   isLoadingLoanRequests,
@@ -46,7 +48,8 @@ const {
   saveApproval,
   saveGarantiasCheck,
   setSelectedAgency,
-  setSelectedWeek,
+  goToPrevWeek,
+  goToNextWeek,
   setGerencia,
   selectLoanRequest,
   clearSelectedLoanRequest
@@ -198,20 +201,6 @@ async function handleAgencyChange(agency: string): Promise<void> {
 function openAgencyFilter(): void {
   agencyFilterSheetRef.value?.open()
 }
-
-function handlePrevWeek(): void {
-  const next = selectedWeek.value - 1
-  if (next >= 1) {
-    setSelectedWeek(next)
-  }
-}
-
-function handleNextWeek(): void {
-  const next = selectedWeek.value + 1
-  if (next <= $store.currentDate.week + 1) {
-    setSelectedWeek(next)
-  }
-}
 </script>
 
 <template>
@@ -298,8 +287,8 @@ function handleNextWeek(): void {
         <button
           type="button"
           class="inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100 disabled:opacity-30"
-          :disabled="selectedWeek <= 1"
-          @click="handlePrevWeek"
+          :disabled="!canGoPrevWeek"
+          @click="goToPrevWeek"
         >
           <ChevronLeft class="size-5" />
         </button>
@@ -310,8 +299,8 @@ function handleNextWeek(): void {
         <button
           type="button"
           class="inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100 disabled:opacity-30"
-          :disabled="selectedWeek >= $store.currentDate.week + 1"
-          @click="handleNextWeek"
+          :disabled="!canGoNextWeek"
+          @click="goToNextWeek"
         >
           <ChevronRight class="size-5" />
         </button>
