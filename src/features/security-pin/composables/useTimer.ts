@@ -20,17 +20,6 @@ export function useTimer(options: UseTimerOptions) {
     const expires = new Date(options.expiresAt).getTime()
     const duration = Math.floor((expires - created) / 1000)
 
-    console.log('totalDuration calculation:', {
-      createdAt: options.createdAt,
-      expiresAt: options.expiresAt,
-      created: new Date(options.createdAt),
-      expires: new Date(options.expiresAt),
-      createdTimestamp: created,
-      expiresTimestamp: expires,
-      durationSeconds: duration,
-      durationMinutes: Math.floor(duration / 60)
-    })
-
     return duration
   })
 
@@ -39,18 +28,6 @@ export function useTimer(options: UseTimerOptions) {
     const expires = new Date(options.expiresAt).getTime()
     const adjustedCurrentTime = clientTime.value + serverTimeOffset.value
     const remaining = Math.floor((expires - adjustedCurrentTime) / 1000)
-
-    console.log('timeLeft calculation:', {
-      expiresAt: options.expiresAt,
-      expires: new Date(options.expiresAt),
-      expiresTimestamp: expires,
-      clientTime: clientTime.value,
-      serverTimeOffset: serverTimeOffset.value,
-      adjustedCurrentTime,
-      adjustedCurrentTimeFormatted: new Date(adjustedCurrentTime),
-      remainingSeconds: remaining,
-      remainingMinutes: Math.floor(remaining / 60)
-    })
 
     return Math.max(0, remaining)
   })
@@ -74,12 +51,6 @@ export function useTimer(options: UseTimerOptions) {
       const serverTime = new Date(options.currentTime).getTime()
       const currentClientTime = Date.now()
       serverTimeOffset.value = serverTime - currentClientTime
-      console.log('Server time offset calculated:', {
-        serverTime: options.currentTime,
-        serverTimestamp: serverTime,
-        clientTime: currentClientTime,
-        offset: serverTimeOffset.value
-      })
     }
   }
 

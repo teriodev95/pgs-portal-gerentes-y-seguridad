@@ -23,16 +23,10 @@ export function useSecurityPin() {
     isLoading.value = true
 
     try {
-      console.log('Management seleccionado:', selectedManagement.value)
       const { data: currentPin } = await securityPinService.checkPinExists(selectedManagement.value)
-      console.log('Respuesta del endpoint checkPinExists:', currentPin)
 
       if (currentPin.totalPins === 0) {
         const { data: newPin } = await securityPinService.createPin(selectedManagement.value)
-        console.log('Respuesta del endpoint createPin:', newPin)
-        console.log(newPin.createdAt)
-        console.log(newPin.expiresAt)
-        console.log(newPin.currentTime)
 
         timer.value = {
           pin: newPin.pin,
@@ -43,9 +37,6 @@ export function useSecurityPin() {
           alertThreshold: TIMER_CONFIG.ALERT_THRESHOLD_MINUTES
         }
       } else {
-        console.log('El pin ya existe para esta gerencia. No se crea uno nuevo.')
-        console.log(currentPin)
-
         // Obtener el primer pin del diccionario
         const firstPin = Object.values(currentPin.pins)[0]
 

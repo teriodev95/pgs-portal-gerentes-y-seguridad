@@ -22,13 +22,12 @@ export function useStorage<T = unknown>(key: string, encrypted = false) {
       const data = localStorage.getItem(`${window.location.host}/${key}`)
       try {
         if (data) {
-          const resp = encrypted ? decode(data) : (JSON.parse(data) as T)
-          console.log({ StorageGet: resp })
-          return resp
+          return encrypted ? decode(data) : (JSON.parse(data) as T)
         }
         return null
-      } catch (error) {
-        console.log({ localStorageError: error, storageData: data })
+      } catch {
+        // Sin el contenido: aquí vive la sesión, con PIN y token.
+        console.warn('No se pudo leer lo guardado en', key)
         if (data) return isValidJson(data) ? (JSON.parse(data) as T) : null
         return null
       }
